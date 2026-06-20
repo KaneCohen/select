@@ -62,7 +62,7 @@ function renderLoadingIndicator(props: CommonProps): VNode {
 
   if (props.slots['loading-indicator']) {
     children = [
-      props.slots['loading-indicator']({props})
+      props.slots['loading-indicator'](props)
     ];
   } else {
     children = [
@@ -82,10 +82,10 @@ function renderLoadingIndicator(props: CommonProps): VNode {
 }
 
 function renderClearIndicator(props: CommonProps): VNode {
-  const { select } = props;
+  const { select, slots } = props;
 
   let classes = [
-    select.getThemeClass('clearIndicator', {focused: select.state.isFocused}),
+    select.getThemeClass('clearIndicator', { focused: select.state.isFocused }),
     select.getClass('clear-indicator')
   ];
 
@@ -93,7 +93,7 @@ function renderClearIndicator(props: CommonProps): VNode {
     classes.push(select.getClass('clear-indicator--is-focused'));
   }
 
-  let child = props.slots['clear-indicator'] ? props.slots['clear-indicator']({props}) : renderCross(20);
+  let child = slots['clear-indicator'] ? slots['clear-indicator'](props) : renderCross(20);
 
   return h(
     'div',
@@ -132,7 +132,7 @@ function renderDropdownIndicator(props: CommonProps): VNode {
   const { select } = props;
 
   let classes = [
-    select.getThemeClass('dropdownIndicator', {focused: select.state.isFocused}),
+    select.getThemeClass('dropdownIndicator', { focused: select.state.isFocused }),
     select.getClass('dropdown-indicator')
   ];
 
@@ -140,7 +140,7 @@ function renderDropdownIndicator(props: CommonProps): VNode {
     classes.push(select.getClass('dropdown-indicator--is-focused'));
   }
 
-  let child = props.slots['dropdown-indicator'] ? props.slots['dropdown-indicator']({props}) : renderDropdown(20);
+  let child = props.slots['dropdown-indicator'] ? props.slots['dropdown-indicator']({ props }) : renderDropdown(20);
 
   return h(
     'div',

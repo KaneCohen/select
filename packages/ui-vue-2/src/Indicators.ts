@@ -54,7 +54,7 @@ function renderDropdown(h: CreateElement, size: number) {
 }
 
 function renderLoadingIndicator(h: CreateElement, props: CommonProps): VNode {
-  const { select } = props;
+  const { select, slots } = props;
 
   let classes = [
     select.getThemeClass('loadingIndicator'),
@@ -68,9 +68,9 @@ function renderLoadingIndicator(h: CreateElement, props: CommonProps): VNode {
 
   let children = [];
 
-  if (props.slots['loading-indicator']) {
+  if (slots['loading-indicator']) {
     children = [
-      props.slots['loading-indicator']({props})
+      slots['loading-indicator'](props)
     ];
   } else {
     children = [
@@ -93,7 +93,7 @@ function renderClearIndicator(h: CreateElement, props: CommonProps): VNode {
   const { select } = props;
 
   let classes = [
-    select.getThemeClass('clearIndicator', {focused: select.state.isFocused}),
+    select.getThemeClass('clearIndicator', { focused: select.state.isFocused }),
     select.getClass('clear-indicator')
   ];
 
@@ -101,7 +101,7 @@ function renderClearIndicator(h: CreateElement, props: CommonProps): VNode {
     classes.push(select.getClass('clear-indicator--is-focused'));
   }
 
-  let child = props.slots['clear-indicator'] ? props.slots['clear-indicator']({props}) : renderCross(h, 20);
+  let child = props.slots['clear-indicator'] ? props.slots['clear-indicator'](props) : renderCross(h, 20);
 
   return h(
     'div',
@@ -144,7 +144,7 @@ function renderDropdownIndicator(h: CreateElement, props: CommonProps): VNode {
   const { select } = props;
 
   let classes = [
-    select.getThemeClass('dropdownIndicator', {focused: select.state.isFocused}),
+    select.getThemeClass('dropdownIndicator', { focused: select.state.isFocused }),
     select.getClass('dropdown-indicator')
   ];
 
@@ -152,7 +152,7 @@ function renderDropdownIndicator(h: CreateElement, props: CommonProps): VNode {
     classes.push(select.getClass('dropdown-indicator--is-focused'));
   }
 
-  let child = props.slots['dropdown-indicator'] ? props.slots['dropdown-indicator']({props}) : renderDropdown(h, 20);
+  let child = props.slots['dropdown-indicator'] ? props.slots['dropdown-indicator'](props) : renderDropdown(h, 20);
 
   return h(
     'div',

@@ -16,7 +16,7 @@ export default Vue.extend({
     this.select.setMenuListRef(this.$el);
     const placement = this.select.getMenuPlacement(this.$el);
 
-    this.$el.classList.remove(...this.$el.classList);
+    this.$el.className = '';
     this.$el.classList.add(
       ...[
         ...this.select.getThemeClass(`menu`, placement).split(' '),

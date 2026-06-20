@@ -70,7 +70,7 @@ export default Vue.extend({
       id
     } = this.$props;
     const classes: string[] = [
-      getThemeClass('option', {option, selected, focused}),
+      getThemeClass('option', { option, selected, focused }),
       getClass('option'),
     ];
 
@@ -82,15 +82,15 @@ export default Vue.extend({
       classes.push(getClass('option--is-focused'));
     }
 
-    const events: {[name: string]: () => void} = {};
+    const events: { [name: string]: () => void } = {};
     if (!option.disabled) {
       events.onClick = selectOption;
       events.onMousemove = onOptionHover;
       events.onMouseover = onOptionHover;
     }
 
-    let child = this.slots['option']
-      ? this.slots['option']({props: this.$props})
+    let child = this.slots['option-label']
+      ? this.slots['option-label']({ props: this.$props })
       : formatOptionLabel();
 
     return h(

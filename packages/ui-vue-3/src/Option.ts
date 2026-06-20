@@ -94,8 +94,8 @@ export default defineComponent({
         events.onMouseover = onOptionHover;
       }
 
-      const child = props.slots['option']
-        ? props.slots['option']({ props })
+      const child = props.slots['option-label']
+        ? props.slots['option-label'](props)
         : formatOptionLabel();
 
       return h(

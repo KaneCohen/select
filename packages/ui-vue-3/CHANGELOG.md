@@ -1,5 +1,16 @@
 # @cohensive/select-vue-3
 
+## 0.15.0
+
+### Minor Changes
+
+- Update slot names and slot props passing.
+
+### Patch Changes
+
+- Updated dependencies
+  - @cohensive/select-core@0.15.0
+
 ## 0.14.6
 
 ### Patch Changes

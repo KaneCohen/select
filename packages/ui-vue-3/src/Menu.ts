@@ -37,13 +37,13 @@ export default defineComponent({
       props.select.setMenuListRef(menuRef.value);
       const placement = props.select.getMenuPlacement(menuRef.value);
 
-      menuRef.value.classList.remove(...menuRef.value.classList);
+      menuRef.value.className = '';
       menuRef.value.classList.add(
-      ...[
-        ...props.select.getThemeClass('menu', placement).split(' '),
-        props.select.getClass('menu'),
-        props.select.getClass(`menu--${placement.placement}`)
-      ].filter((v: string) => v.length),
+        ...[
+          ...props.select.getThemeClass('menu', placement).split(' '),
+          props.select.getClass('menu'),
+          props.select.getClass(`menu--${placement.placement}`)
+        ].filter((v: string) => v.length),
       );
       menuRef.value.style.maxHeight = `${placement.maxHeight}px`;
 

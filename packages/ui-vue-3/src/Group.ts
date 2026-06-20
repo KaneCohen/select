@@ -13,8 +13,8 @@ export default function Group(props: GroupProps): VNode {
   const classes: string[] = [getThemeClass('group'), getClass('group')];
   const labelClasses = [getThemeClass('groupLabel'), getClass('group-label')];
 
-  let label = slots['group']
-    ? slots['group']({props})
+  let label = slots['group-label']
+    ? slots['group-label'](props)
     : formatGroupLabel();
 
   return h(

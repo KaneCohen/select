@@ -10,7 +10,7 @@ export default function Value(props: ValueProps): VNode {
   const isFocused = select.getFocusedValues().indexOf(option.value) >= 0;
 
   let classes = [
-    select.getThemeClass(themeClassName, {value: option, focused: isFocused}),
+    select.getThemeClass(themeClassName, { value: option, focused: isFocused }),
     select.getClass(className),
   ];
 
@@ -19,11 +19,11 @@ export default function Value(props: ValueProps): VNode {
   }
 
   let label = slots['value-label']
-    ? slots['value-label']({props})
+    ? slots['value-label'](props)
     : select.formatOptionLabel(option, 'control');
 
   let remove = slots['value-remove']
-    ? slots['value-remove']({props})
+    ? slots['value-remove'](props)
     : renderCross(14);
 
   if (multiple) {
@@ -45,7 +45,7 @@ export default function Value(props: ValueProps): VNode {
           'div',
           {
             class: [
-              select.getThemeClass('multipleValueLabel', {value: option}),
+              select.getThemeClass('multipleValueLabel', { value: option }),
               select.getClass('multiple-value-label'),
             ]
           },
@@ -55,7 +55,7 @@ export default function Value(props: ValueProps): VNode {
           'button',
           {
             class: [
-              select.getThemeClass('multipleValueRemove', {value: option}),
+              select.getThemeClass('multipleValueRemove', { value: option }),
               select.getClass('multiple-value-remove'),
             ],
             onClick() {

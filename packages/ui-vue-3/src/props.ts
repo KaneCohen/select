@@ -6,394 +6,394 @@ import { PropType } from 'vue';
 export const selectProps = {
   autoFocus: {
     type: Boolean,
-    default: defaults.autoFocus
+    default: defaults.autoFocus,
   },
 
   backspaceFocusesValue: {
     type: Boolean,
-    default: defaults.backspaceFocusesValue
+    default: defaults.backspaceFocusesValue,
   },
 
   backspaceRemovesValue: {
     type: Boolean,
-    default: defaults.backspaceRemovesValue
+    default: defaults.backspaceRemovesValue,
   },
 
   blurInputOnSelect: {
     type: Boolean,
-    default: defaults.blurInputOnSelect
+    default: defaults.blurInputOnSelect,
   },
 
   captureMenuScroll: {
     type: Boolean,
-    default: defaults.captureMenuScroll
+    default: defaults.captureMenuScroll,
   },
 
   className: {
     type: String,
-    default: defaults.className
+    default: defaults.className,
   },
 
   classNamePrefix: {
     type: String,
-    default: 'vue-select'
+    default: 'vue-select',
   },
 
   clearable: {
     type: Boolean,
-    default: defaults.clearable
+    default: defaults.clearable,
   },
 
   clearInputOnClose: {
     type: Boolean,
-    default: defaults.clearInputOnClose
+    default: defaults.clearInputOnClose,
   },
 
   clipboardOptionProperty: {
     type: String,
-    default: defaults.clipboardOptionProperty
+    default: defaults.clipboardOptionProperty,
   },
 
   closeMenuOnSelect: {
     type: Boolean,
-    default: defaults.closeMenuOnSelect
+    default: defaults.closeMenuOnSelect,
   },
 
   closeMenuOnScroll: {
     type: [Boolean, Function],
-    default: defaults.closeMenuOnScroll
+    default: defaults.closeMenuOnScroll,
   },
 
   controlShouldRenderValue: {
     type: Boolean,
-    default: defaults.controlShouldRenderValue
+    default: defaults.controlShouldRenderValue,
   },
 
   copyOptionDelimiter: {
     type: String,
-    default: defaults.copyOptionDelimiter
+    default: defaults.copyOptionDelimiter,
   },
 
   creatable: {
     type: Boolean,
-    default: defaults.creatable
+    default: defaults.creatable,
   },
 
   delimiters: {
     type: Array,
-    default: () => defaults.delimiters
+    default: () => defaults.delimiters,
   },
 
   disabeld: {
     type: Boolean,
-    default: defaults.disabeld
+    default: defaults.disabeld,
   },
 
   escapeClearsValue: {
     type: Boolean,
-    default: defaults.escapeClearsValue
+    default: defaults.escapeClearsValue,
   },
 
   formatOptionLabel: {
     type: Function,
-    default: defaults.formatOptionLabel
+    default: defaults.formatOptionLabel,
   },
 
   formatGroupLabel: {
     type: Function,
-    default: defaults.formatGroupLabel
+    default: defaults.formatGroupLabel,
   },
 
   filterOption: {
     type: Function,
-    default: defaults.filterOption
+    default: defaults.filterOption,
   },
 
   getGroupLabel: {
     type: Function,
-    default: defaults.getGroupLabel
+    default: defaults.getGroupLabel,
   },
 
   getOptionLabel: {
     type: Function,
-    default: defaults.getOptionLabel
+    default: defaults.getOptionLabel,
   },
 
   getOptionValue: {
     type: Function,
-    default: defaults.getOptionValue
+    default: defaults.getOptionValue,
   },
 
   hideSelectedOptions: {
     type: Boolean,
-    default: defaults.hideSelectedOptions
+    default: defaults.hideSelectedOptions,
   },
 
   id: {
     type: String,
-    default: defaults.id
+    default: defaults.id,
   },
 
   inputValue: {
     type: String,
-    default: defaults.inputValue
+    default: defaults.inputValue,
   },
 
   inputId: {
     type: String,
-    default: defaults.inputId
+    default: defaults.inputId,
   },
 
   inputType: {
     type: String,
-    default: defaults.inputType
+    default: defaults.inputType,
   },
 
   isOptionDisabled: {
     type: Function,
-    default: defaults.isOptionDisabled
+    default: defaults.isOptionDisabled,
   },
 
   isOptionSelected: {
     type: Function,
-    default: defaults.isOptionSelected
+    default: defaults.isOptionSelected,
   },
 
   keyMap: {
     type: Object,
-    default: () => defaults.keyMap
+    default: () => defaults.keyMap,
   },
 
   loading: {
     type: Boolean,
-    default: defaults.loading
+    default: defaults.loading,
   },
 
   showLoadingMessage: {
     type: Boolean,
-    default: defaults.showLoadingMessage
+    default: defaults.showLoadingMessage,
   },
 
   showNoOptionsMessage: {
     type: Boolean,
-    default: defaults.showNoOptionsMessage
+    default: defaults.showNoOptionsMessage,
   },
 
   loadingMessage: {
     type: [String, Function],
-    default: defaults.loadingMessage
+    default: defaults.loadingMessage,
   },
 
   maxOptions: {
     type: Number,
-    default: defaults.maxOptions
+    default: defaults.maxOptions,
   },
 
   maxValues: {
     type: Number,
-    default: defaults.maxValues
+    default: defaults.maxValues,
   },
 
   maxMenuHeight: {
     type: Number,
-    default: defaults.maxMenuHeight
+    default: defaults.maxMenuHeight,
   },
 
   menuPlacement: {
     type: String,
-    default: defaults.menuPlacement
+    default: defaults.menuPlacement,
   },
 
   menuPosition: {
     type: String,
-    default: defaults.menuPosition
+    default: defaults.menuPosition,
   },
 
   menuShouldBlockScroll: {
     type: Boolean,
-    default: defaults.menuShouldBlockScroll
+    default: defaults.menuShouldBlockScroll,
   },
 
   menuShouldScrollIntoView: {
     type: Boolean,
-    default: defaults.menuShouldScrollIntoView
+    default: defaults.menuShouldScrollIntoView,
   },
 
   modelValue: {
     type: [Object, Array],
-    default: () => defaults.value
+    default: () => defaults.value,
   },
 
   name: {
     type: String,
-    default: defaults.name
+    default: defaults.name,
   },
 
   noOptionsMessage: {
     type: [String, Function],
-    default: defaults.noOptionsMessage
+    default: defaults.noOptionsMessage,
   },
 
   minInputLength: {
     type: Number,
-    default: defaults.minInputLength
+    default: defaults.minInputLength,
   },
 
   multiple: {
     type: Boolean,
-    default: defaults.multiple
+    default: defaults.multiple,
   },
 
   options: {
     type: Array,
-    default: () => defaults.options
+    default: () => defaults.options,
   },
 
   open: {
     type: Boolean,
-    default: defaults.open
+    default: defaults.open,
   },
 
   onBlur: {
     type: Function,
-    default: defaults.onBlur
+    default: defaults.onBlur,
   },
 
   onChange: {
     type: Function,
-    default: defaults.onChange
+    default: defaults.onChange,
   },
 
   onFocus: {
     type: Function,
-    default: defaults.onFocus
+    default: defaults.onFocus,
   },
 
   onInputChange: {
     type: Function,
-    default: defaults.onInputChange
+    default: defaults.onInputChange,
   },
 
   onKeyDown: {
     type: Function,
-    default: defaults.onKeyDown
+    default: defaults.onKeyDown,
   },
 
   onMenuOpen: {
     type: Function,
-    default: defaults.onMenuOpen
+    default: defaults.onMenuOpen,
   },
 
   onMenuClose: {
     type: Function,
-    default: defaults.onMenuClose
+    default: defaults.onMenuClose,
   },
 
   onMenuScrollToTop: {
     type: Function,
-    default: defaults.onMenuScrollToTop
+    default: defaults.onMenuScrollToTop,
   },
 
   onMenuScrollToBottom: {
     type: Function,
-    default: defaults.onMenuScrollToBottom
+    default: defaults.onMenuScrollToBottom,
   },
 
   openMenuOnFocus: {
     type: Boolean,
-    default: defaults.openMenuOnFocus
+    default: defaults.openMenuOnFocus,
   },
 
   openMenuOnClick: {
     type: Boolean,
-    default: defaults.openMenuOnClick
+    default: defaults.openMenuOnClick,
   },
 
   placeholder: {
     type: String,
-    default: defaults.placeholder
+    default: defaults.placeholder,
   },
 
   pageSize: {
     type: Number,
-    default: defaults.pageSize
+    default: defaults.pageSize,
   },
 
   rtl: {
     type: Boolean,
-    default: defaults.rtl
+    default: defaults.rtl,
   },
 
   screenReaderStatus: {
     type: Function,
-    default: defaults.screenReaderStatus
+    default: defaults.screenReaderStatus,
   },
 
   searchable: {
     type: Boolean,
-    default: defaults.searchable
+    default: defaults.searchable,
   },
 
   setValueOnBlur: {
     type: Boolean,
-    default: defaults.setValueOnBlur
+    default: defaults.setValueOnBlur,
   },
 
   setValueOnPaste: {
     type: Boolean,
-    default: defaults.setValueOnPaste
+    default: defaults.setValueOnPaste,
   },
 
   tailwind: {
     type: Boolean,
-    default: false
+    default: false,
   },
 
   tabIndex: {
     type: String,
-    default: defaults.tabIndex
+    default: defaults.tabIndex,
   },
 
   spacing: {
     type: Object,
-    default: () => defaults.spacing
+    default: () => defaults.spacing,
   },
 
   theme: {
     type: Object,
-    default: () => defaults.theme
+    default: () => defaults.theme,
   },
 
   value: {
     type: [Object, Array],
-    default: () => defaults.value
+    default: () => defaults.value,
   },
 };
 
 export const creatableProps = {
   allowCreateWhileLoading: {
     type: Boolean,
-    default: false
+    default: defaults.allowCreateWhileLoading,
   },
 
   createOptionPosition: {
     type: String,
-    default: 'last'
+    default: defaults.createOptionPosition,
   },
 
   formatCreateLabel: {
     type: Function,
-    default: defaults.formatCreateLabel
+    default: defaults.formatCreateLabel,
   },
 
   isValidNewOption: {
     type: Function,
-    default: defaults.isValidNewOption
+    default: defaults.isValidNewOption,
   },
 
   getNewOptionData: {
     type: Function,
-    default: defaults.getNewOptionData
+    default: defaults.getNewOptionData,
   },
 
   onCreateOption: {
@@ -404,91 +404,99 @@ export const creatableProps = {
 export const asyncProps = {
   async: {
     type: Boolean,
-    default: false
+    default: defaults.async,
+  },
+
+  asyncOptions: {
+    type: Object,
+    default: defaults.asyncOptions,
   },
 
   cacheOptions: {
     type: Boolean,
-    default: true
+    default: defaults.cacheOptions,
   },
 
   defaultOptions: {
     type: [Array, Boolean],
+    default: defaults.defaultOptions,
   },
 
   loadOptions: {
     type: Function,
+    default: defaults.loadOptions,
   },
 
   isLoading: {
     type: Boolean,
+    default: defaults.isLoading,
   },
 };
 
 export const commonProps = {
   select: {
     type: Object as PropType<Select>,
-    required: true
+    required: true,
   },
   state: {
     type: Object as PropType<State>,
-    required: true
+    required: true,
   },
   slots: {
     type: Object as PropType<object>,
-    required: true
-  }
+    required: true,
+  },
 };
 
 export const selectCommonProps = {
   clearValue: {
-    type: Function
+    type: Function,
   },
   getValue: {
-    type: Function
+    type: Function,
   },
   getFocusedValue: {
-    type: Function
+    type: Function,
   },
   getFocusedValues: {
-    type: Function
+    type: Function,
   },
   getFocusedOption: {
-    type: Function
+    type: Function,
   },
   getElementId: {
-    type: Function
+    type: Function,
   },
   getThemeClass: {
-    type: Function
+    type: Function,
   },
   getClass: {
-    type: Function
+    type: Function,
   },
   getState: {
-    type: Function
+    type: Function,
   },
   hasValue: {
-    type: Boolean
+    type: Boolean,
   },
   multiple: {
-    type: Boolean
+    type: Boolean,
   },
   rtl: {
-    type: Boolean
+    type: Boolean,
   },
   options: {
-    type: Array
+    type: Array,
   },
   selectOption: {
-    type: Function
+    type: Function,
   },
   selectProps: {
-    type: Object
+    type: Object,
   },
   setValue: {
-    type: Function
+    type: Function,
   },
-}
+};
 
-export default {...selectProps, ...creatableProps, ...asyncProps};
+export default { ...selectProps, ...creatableProps, ...asyncProps };

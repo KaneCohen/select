@@ -1,4 +1,11 @@
-import { h, defineComponent, ref, watch, onMounted, onBeforeUnmount } from 'vue';
+import {
+  h,
+  defineComponent,
+  ref,
+  watch,
+  onMounted,
+  onBeforeUnmount,
+} from 'vue';
 import Select, { theme } from '@cohensive/select-core';
 import Props from './props';
 import Container from './Container';
@@ -43,7 +50,7 @@ export default defineComponent({
           select.setProps(changedProps);
         }
       },
-      { deep: true, immediate: true },
+      { deep: true, immediate: true }
     );
 
     onMounted(() => {
@@ -62,7 +69,11 @@ export default defineComponent({
         emit('update:modelValue', [...newValue]);
       });
 
-      if (select.props.closeMenuOnScroll && document && document.addEventListener) {
+      if (
+        select.props.closeMenuOnScroll &&
+        document &&
+        document.addEventListener
+      ) {
         // Listen to all scroll events, and filter them out inside of 'onScroll'
         document.addEventListener('scroll', select.onScroll, true);
       }
@@ -77,10 +88,11 @@ export default defineComponent({
       select.stopListeningToTouch();
     });
 
-    return () => h(Container, {
-      select: select as Select,
-      state: state.value,
-      slots,
-    });
+    return () =>
+      h(Container, {
+        select: select as Select,
+        state: state.value,
+        slots,
+      });
   },
 });

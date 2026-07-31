@@ -5,7 +5,7 @@ import {
   getOptionValue,
   isOptionDisabled,
   isValidNewOption,
-  getNewOptionData
+  getNewOptionData,
 } from './builtins';
 import { SelectConfigs, CreatableConfigs, State, AsyncConfigs } from './types';
 import { createFilter, isMobileDevice, isTouchCapable } from './utils';
@@ -44,25 +44,25 @@ export const selectConfigs: SelectConfigs = {
   inputValue: undefined,
   isOptionDisabled: isOptionDisabled,
   isOptionSelected: null,
-  keyMap:  {
-    'Escape': 'Escape',
-    'PageUp': 'PageUp', // Page Up
-    'PageDown': 'PageDown', // Page Down
-    'Home': 'First', // Home
-    'End': 'Last', // End
-    'ArrowLeft': 'Left', // Arrow Left
-    'ArrowUp': 'Up', // Arrow Up
-    'ArrowRight': 'Right', // Arrow Right
-    'ArrowDown': 'Down', // Arrow Down
-    'Backspace': 'Delete', // Backspace
-    'Delete': 'Delete', // Delete
-    'Command': 'Meta', // Command
-    'KeyA': 'SelectAll', // A works only with Ctrl/Cmd
-    'KeyC': 'Copy', // C works only with Ctrl/Cmd
-    'KeyX': 'Cut', // X works only with Ctrl/Cmd
-    'Tab': 'Select', // Tab
-    'Enter': 'Select', // Enter
-    'NumpadEnter': 'Select', // Numpad Enter
+  keyMap: {
+    Escape: 'Escape',
+    PageUp: 'PageUp', // Page Up
+    PageDown: 'PageDown', // Page Down
+    Home: 'First', // Home
+    End: 'Last', // End
+    ArrowLeft: 'Left', // Arrow Left
+    ArrowUp: 'Up', // Arrow Up
+    ArrowRight: 'Right', // Arrow Right
+    ArrowDown: 'Down', // Arrow Down
+    Backspace: 'Delete', // Backspace
+    Delete: 'Delete', // Delete
+    Command: 'Meta', // Command
+    KeyA: 'SelectAll', // A works only with Ctrl/Cmd
+    KeyC: 'Copy', // C works only with Ctrl/Cmd
+    KeyX: 'Cut', // X works only with Ctrl/Cmd
+    Tab: 'Select', // Tab
+    Enter: 'Select', // Enter
+    NumpadEnter: 'Select', // Numpad Enter
   },
   loading: false,
   showLoadingMessage: true,
@@ -96,7 +96,7 @@ export const selectConfigs: SelectConfigs = {
   spacing: {
     baseUnit: 4,
     controlHeight: 38,
-    menuGutter: 8
+    menuGutter: 8,
   },
   tabIndex: '0',
   theme: null,
@@ -123,17 +123,21 @@ export const asyncConfigs: AsyncConfigs = {
       method: 'GET',
       cache: 'no-cache',
       headers: {
-        'Content-Type': 'application/json'
-      }
-    }
+        'Content-Type': 'application/json',
+      },
+    },
   },
   cacheOptions: true,
   defaultOptions: undefined,
   loadOptions: undefined,
-  isLoading: undefined
+  isLoading: undefined,
 };
 
-export const defaults = {...selectConfigs, ...creatableConfigs, ...asyncConfigs};
+export const defaults = {
+  ...selectConfigs,
+  ...creatableConfigs,
+  ...asyncConfigs,
+};
 
 export const stateDefaults: State = {
   options: [],

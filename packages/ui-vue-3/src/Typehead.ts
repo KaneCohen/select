@@ -16,7 +16,7 @@ export default defineComponent({
         if (value) {
           inputRef.value?.focus();
         }
-      },
+      }
     );
 
     watch(
@@ -25,7 +25,7 @@ export default defineComponent({
         if (inputRef.value) {
           inputRef.value.value = value;
         }
-      },
+      }
     );
 
     onMounted(() => {
@@ -35,51 +35,45 @@ export default defineComponent({
     });
 
     return () => {
-      const classes = [
-        select.getThemeClass('input'),
-        select.getClass('input'),
-      ];
+      const classes = [select.getThemeClass('input'), select.getClass('input')];
 
-      return h(
-        'input',
-        {
-          ref: inputRef,
-          class: classes.filter((v: string) => v.length),
-          type: select.props.inputType,
-          value: select.state.inputValue,
-          spellcheck: false,
-          tabindex: 0,
-          style: {
-            minWidth: '2px',
-            opacity: select.state.inputIsHidden ? 0 : null,
-          },
-          onKeydown(e: KeyboardEvent) {
-            select.onKeyDown(e);
-          },
+      return h('input', {
+        ref: inputRef,
+        class: classes.filter((v: string) => v.length),
+        type: select.props.inputType,
+        value: select.state.inputValue,
+        spellcheck: false,
+        tabindex: 0,
+        style: {
+          minWidth: '2px',
+          opacity: select.state.inputIsHidden ? 0 : null,
+        },
+        onKeydown(e: KeyboardEvent) {
+          select.onKeyDown(e);
+        },
 
-          onInput(e: InputEvent) {
-            select.handleInputChange(e);
-          },
+        onInput(e: InputEvent) {
+          select.handleInputChange(e);
+        },
 
-          onPaste(e: ClipboardEvent) {
-            if (select.props.multiple && select.props.setValueOnPaste) {
-              select.pasteValue(e);
-            }
-          },
-
-          onMousedown(e: MouseEvent) {
-            e.stopPropagation();
-          },
-
-          onFocus(e: FocusEvent) {
-            select.onInputFocus(e);
-          },
-
-          onBlur(e: FocusEvent) {
-            select.onInputBlur(e);
+        onPaste(e: ClipboardEvent) {
+          if (select.props.multiple && select.props.setValueOnPaste) {
+            select.pasteValue(e);
           }
         },
-      );
+
+        onMousedown(e: MouseEvent) {
+          e.stopPropagation();
+        },
+
+        onFocus(e: FocusEvent) {
+          select.onInputFocus(e);
+        },
+
+        onBlur(e: FocusEvent) {
+          select.onInputBlur(e);
+        },
+      });
     };
   },
 });

@@ -21,9 +21,17 @@ import {
   FormatOptionLabelContext,
   OptionsOrGroups,
   MenuState,
-  CoercedMenuPlacement
+  CoercedMenuPlacement,
+  OptionalProps,
 } from './types';
-import { debounce, cleanValue, isDocumentElement, notNullish, scrollIntoView, Throttler } from './utils';
+import {
+  debounce,
+  cleanValue,
+  isDocumentElement,
+  notNullish,
+  scrollIntoView,
+  Throttler,
+} from './utils';
 import { getMenuPlacement, scrollToMenu } from './utils/menuPlacement';
 
 let instanceId = 0;
@@ -36,50 +44,31 @@ function filterOption(
   return props.filterOption ? props.filterOption(option, input) : true;
 }
 
-function shouldHideSelectedOption(
-  props: Props
-): boolean {
+function shouldHideSelectedOption(props: Props): boolean {
   const { hideSelectedOptions, multiple } = props;
   if (hideSelectedOptions === undefined) return multiple;
   return hideSelectedOptions;
 }
 
-function getGroupLabel(
-  props: Props,
-  group: Group
-): string {
+function getGroupLabel(props: Props, group: Group): string {
   return props.getGroupLabel(group);
 }
 
-function getOptionLabel(
-  props: Props,
-  option: Option
-): string {
+function getOptionLabel(props: Props, option: Option): string {
   return props.getOptionLabel(option);
 }
 
-function getOptionValue(
-  props: Props,
-  option: Option
-): string {
+function getOptionValue(props: Props, option: Option): string {
   return props.getOptionValue(option);
 }
 
-function isOptionDisabled(
-  props: Props,
-  option: Option,
-  value: Value,
-): boolean {
+function isOptionDisabled(props: Props, option: Option, value: Value): boolean {
   return typeof props.isOptionDisabled === 'function'
     ? props.isOptionDisabled(option, value)
     : !!option.disabled;
 }
 
-function isOptionSelected(
-  props: Props,
-  option: Option,
-  value: Value
-): boolean {
+function isOptionSelected(props: Props, option: Option, value: Value): boolean {
   if (value.indexOf(option) > -1) return true;
   if (typeof props.isOptionSelected === 'function') {
     return props.isOptionSelected(option, value);
@@ -99,12 +88,12 @@ function isFocusable(
   const { data, selected, label, value } = option;
 
   if (async) {
-    return (!selected || (selected && !shouldHideSelectedOption(props)));
+    return !selected || (selected && !shouldHideSelectedOption(props));
   }
 
   return (
-    (!selected || (selected && !shouldHideSelectedOption(props)))
-    && filterOption(props, { label, value, data}, inputValue)
+    (!selected || (selected && !shouldHideSelectedOption(props))) &&
+    filterOption(props, { label, value, data }, inputValue)
   );
 }
 
@@ -121,7 +110,7 @@ function toSelectOption(
     label: getOptionLabel(props, option),
     disabled: isOptionDisabled(props, option, value),
     selected: isOptionSelected(props, option, value),
-    index
+    index,
   };
 }
 
@@ -141,7 +130,7 @@ function buildSelectOptions(
     isValidNewOption,
     getNewOptionData,
     getOptionValue,
-    getOptionLabel
+    getOptionLabel,
   } = props;
 
   let options = [...state.options];
@@ -153,13 +142,17 @@ function buildSelectOptions(
     if (
       isValidNewOption(inputValue, cleanValue(value), options, {
         getOptionValue,
-        getOptionLabel
+        getOptionLabel,
       })
     ) {
-      const newOption = getNewOptionData(inputValue, formatCreateLabel(inputValue));
-      options = createOptionPosition === 'first'
-        ? [newOption, ...options]
-        : [...options, newOption]
+      const newOption = getNewOptionData(
+        inputValue,
+        formatCreateLabel(inputValue)
+      );
+      options =
+        createOptionPosition === 'first'
+          ? [newOption, ...options]
+          : [...options, newOption];
     }
   }
 
@@ -170,36 +163,43 @@ function buildSelectOptions(
           .map((option: Option, optionIndex: number) => {
             return toSelectOption(props, option, value, optionIndex);
           })
-          .filter((selectOption: SelectOption) => isFocusable(props, state, selectOption));
+          .filter((selectOption: SelectOption) =>
+            isFocusable(props, state, selectOption)
+          );
 
         return options.length > 0
           ? {
-              type: 'group' as const,
-              data: item as Group,
-              options,
-              index
-            }
+            type: 'group' as const,
+            data: item as Group,
+            options,
+            index,
+          }
           : undefined;
       }
 
       const selectOption = toSelectOption(props, item, value, index);
 
-      return isFocusable(props, state, selectOption)
-        ? selectOption
-        : undefined;
+      return isFocusable(props, state, selectOption) ? selectOption : undefined;
     })
     .filter(notNullish);
 }
 
-function buildFocusableOptionsFromSelectOptions(options: readonly SelectOptionOrGroup[]): Options {
-  return options.reduce((optionsAccumulator: Option[], item: Option | Group) => {
-    if (item.type === 'group') {
-      optionsAccumulator.push(...item.options.map((option: Option) => option.data));
-    } else {
-      optionsAccumulator.push(item.data);
-    }
-    return optionsAccumulator;
-  }, []);
+function buildFocusableOptionsFromSelectOptions(
+  options: readonly SelectOptionOrGroup[]
+): Options {
+  return options.reduce(
+    (optionsAccumulator: Option[], item: Option | Group) => {
+      if (item.type === 'group') {
+        optionsAccumulator.push(
+          ...item.options.map((option: Option) => option.data)
+        );
+      } else {
+        optionsAccumulator.push(item.data);
+      }
+      return optionsAccumulator;
+    },
+    []
+  );
 }
 
 function buildFocusableOptions(
@@ -225,7 +225,7 @@ class Select extends EventEmitter {
   scrollToFocusedOptionOnUpdate: boolean = false;
   blockOptionHover: boolean = false;
   asyncInputChange: Throttler<[inputValue: string]> | null = null;
-  asyncCache: {[name: string]: OptionsOrGroups} = {};
+  asyncCache: { [name: string]: OptionsOrGroups } = {};
 
   protected _state: State;
 
@@ -264,10 +264,14 @@ class Select extends EventEmitter {
     }
   };
 
-  constructor(props: SelectConfigs = {}) {
+  constructor(props: OptionalProps = {}) {
     super();
 
-    this.props = { ...defaults, ...props } as Props;
+    this.props = {
+      ...defaults,
+      ...props,
+      asyncOptions: { ...defaults.asyncOptions, ...props.asyncOptions },
+    } as Props;
 
     const value = cleanValue(this.props.value);
 
@@ -316,7 +320,9 @@ class Select extends EventEmitter {
       stateProps.inputValue = this.props.inputValue || '';
     }
     if (hasProp('value') || hasProp('maxValues')) {
-      const value = hasProp('value') ? cleanValue(this.props.value) : this._state.value;
+      const value = hasProp('value')
+        ? cleanValue(this.props.value)
+        : this._state.value;
       stateProps.value = value.slice(0, this.props.maxValues);
     }
 
@@ -334,42 +340,50 @@ class Select extends EventEmitter {
       this.asyncInputChange = debounce((inputValue: string) => {
         const cachedOptions = this.getAsyncCache(inputValue);
         if (cachedOptions) {
-          this.setState({options: cachedOptions, isLoading: false});
+          this.setState({ options: cachedOptions, isLoading: false });
           this.focusOption();
           return;
         }
 
         if (!inputValue) {
-          this.setState({isLoading: false});
+          this.setState({ isLoading: false });
           return;
         }
 
         const callback = (options: Readonly<OptionsOrGroups>): void => {
           this.setAsyncCache(inputValue, [...options]);
-          this.setState({options: [...options], isLoading: false});
+          this.setState({ options: [...options], isLoading: false });
           this.focusOption();
         };
 
         this.abortController?.abort();
-        const controller = this.abortController = new AbortController();
-        const promise = loadOptions(inputValue, this.props, this.abortController, callback);
+        const controller = (this.abortController = new AbortController());
+        const promise = loadOptions(
+          inputValue,
+          this.props,
+          this.abortController,
+          callback
+        );
 
         if (promise) {
-          promise.then((options) => {
-            // Only set options if we are on the same input - otherwise just save cache
-            this.setAsyncCache(inputValue, [...options]);
-            if (inputValue == this._state.inputValue) {
-              this.setState({options: [...options]});
-              this.focusOption();
-            }
-          }).catch((error) => {
-            if (error.name === 'CanceledError') return;
-            throw new Error(error);
-          }).finally(() => {
-            if (!controller.signal.aborted) {
-              this.setState({isLoading: false});
-            }
-          });
+          promise
+            .then((options) => {
+              // Only set options if we are on the same input - otherwise just save cache
+              this.setAsyncCache(inputValue, [...options]);
+              if (inputValue == this._state.inputValue) {
+                this.setState({ options: [...options] });
+                this.focusOption();
+              }
+            })
+            .catch((error) => {
+              if (error.name === 'CanceledError') return;
+              throw new Error(error);
+            })
+            .finally(() => {
+              if (!controller.signal.aborted) {
+                this.setState({ isLoading: false });
+              }
+            });
         }
       }, this.props.asyncOptions.delay);
     }
@@ -772,7 +786,9 @@ class Select extends EventEmitter {
     let nextFocus = 0; // handles 'first'
     let focusedIndex = -1;
     if (focusedOption) {
-      focusedIndex = options.map((option) => option.value).indexOf(focusedOption.value);
+      focusedIndex = options
+        .map((option) => option.value)
+        .indexOf(focusedOption.value);
     }
 
     if (direction === 'up') {
@@ -1048,7 +1064,9 @@ class Select extends EventEmitter {
   };
 
   getFocusedValues = (): any[] => {
-    return this.props.multiple ? this.state.focusedValue.map(v => v.value) : this.state.value.map(v => v.value);
+    return this.props.multiple
+      ? this.state.focusedValue.map((v) => v.value)
+      : this.state.value.map((v) => v.value);
   };
 
   removeValue(removedValue: Option | Options): Select {
@@ -1321,7 +1339,7 @@ class Select extends EventEmitter {
   clearFocusedValue() {
     if (this._state.focusedValue.length) {
       this.setState({
-        focusedValue: []
+        focusedValue: [],
       });
     }
   }
@@ -1376,7 +1394,7 @@ class Select extends EventEmitter {
 
         if (matchingOption) return matchingOption;
 
-        if (creatable) {
+        if (creatable && !this.props.async) {
           return getNewOptionData(token, token);
         }
 
@@ -1512,25 +1530,27 @@ class Select extends EventEmitter {
       placement: props.menuPlacement,
       spacing: props.spacing,
       shouldScroll: props.menuShouldScrollIntoView,
-      isFixedPosition: props.menuPosition === 'fixed'
+      isFixedPosition: props.menuPosition === 'fixed',
     });
-  }
+  };
 
-  scrollToMenu = (menuEl: HTMLDivElement, placement: CoercedMenuPlacement): void => {
+  scrollToMenu = (
+    menuEl: HTMLDivElement,
+    placement: CoercedMenuPlacement
+  ): void => {
     const { props } = this;
     scrollToMenu({
       menuEl: menuEl,
       placement: placement,
-      isFixedPosition: props.menuPosition === 'fixed'
+      isFixedPosition: props.menuPosition === 'fixed',
     });
-  }
+  };
 
   /**
    * Helpers
    */
 
-  ariaOnChange = (value: Option, actionMeta: ActionMeta) => {
-  };
+  ariaOnChange = (value: Option, actionMeta: ActionMeta) => { };
 
   hasValue(): boolean {
     return this._state.value.length > 0;

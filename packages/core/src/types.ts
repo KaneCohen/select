@@ -230,8 +230,8 @@ export type SelectConfigs = {
    * component to be used by UI library.
    */
   formatOptionLabel?:
-    | ((option: Option, formatOptionLabelMeta: FormatOptionLabelMeta) => any)
-    | null;
+  | ((option: Option, formatOptionLabelMeta: FormatOptionLabelMeta) => any)
+  | null;
 
   /**
    * Is the select focused.
@@ -629,6 +629,8 @@ export type State = {
   inputIsHidden: boolean;
   inputIsHiddenAfterUpdate: boolean | null | undefined;
 };
+
+export type OptionalProps = SelectConfigs & CreatableConfigs & AsyncConfigs;
 
 export type Props = Required<SelectConfigs & CreatableConfigs & AsyncConfigs>;
 

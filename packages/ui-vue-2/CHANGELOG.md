@@ -1,5 +1,13 @@
 # @cohensive/select-vue-2
 
+## 0.15.1
+
+### Patch Changes
+
+- Refactor async options handling and fix token creation on paste when async is on.
+- Updated dependencies
+  - @cohensive/select-core@0.15.1
+
 ## 0.15.0
 
 ### Minor Changes

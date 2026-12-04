@@ -33,6 +33,7 @@ import {
   Throttler,
 } from './utils';
 import { getMenuPlacement, scrollToMenu } from './utils/menuPlacement';
+import ValueDrag from './valueDrag';
 
 let instanceId = 0;
 
@@ -169,11 +170,11 @@ function buildSelectOptions(
 
         return options.length > 0
           ? {
-            type: 'group' as const,
-            data: item as Group,
-            options,
-            index,
-          }
+              type: 'group' as const,
+              data: item as Group,
+              options,
+              index,
+            }
           : undefined;
       }
 
@@ -214,6 +215,7 @@ function buildFocusableOptions(
 
 class Select extends EventEmitter {
   props: Props;
+  valueDrag = new ValueDrag(this);
 
   abortController: AbortController | null = null;
   instancePrefix: string = '';
@@ -300,7 +302,11 @@ class Select extends EventEmitter {
     const hasProp = (key: keyof SelectConfigs): boolean =>
       Object.prototype.hasOwnProperty.call(props, key);
 
+    const previousShowDragHandle = this.props.showDragHandle;
     this.props = { ...defaults, ...this.props, ...props } as Props;
+    if (previousShowDragHandle !== this.props.showDragHandle)
+      this.valueDrag.onDragEnd();
+    this.valueDrag.validate();
 
     const stateProps: Partial<State> = {};
 
@@ -326,9 +332,8 @@ class Select extends EventEmitter {
       stateProps.value = value.slice(0, this.props.maxValues);
     }
 
-    if (Object.keys(stateProps).length) {
-      this.setState(stateProps);
-    }
+    // UI packages also need to render changes to configuration-only props.
+    this.setState(stateProps);
 
     return this;
   }
@@ -474,10 +479,9 @@ class Select extends EventEmitter {
       return;
     }
 
-    const { multiple, open, disabeld } = this.props;
-
-    event.preventDefault();
     event.stopPropagation();
+
+    if (!this.valueDrag.prepare(event)) event.preventDefault();
   };
 
   onMenuMouseDown = (event: MouseEvent): void => {
@@ -726,6 +730,7 @@ class Select extends EventEmitter {
   };
 
   onInputFocus = (event: FocusEvent): void => {
+    if (this.valueDrag.preservesInputFocus()) return;
     const { inputValue: prevInputValue } = this._state;
     this.onInputChange('', { action: 'input-focus', prevInputValue });
 
@@ -748,6 +753,7 @@ class Select extends EventEmitter {
   };
 
   onInputBlur = (event: FocusEvent): void => {
+    if (this.valueDrag.preservesInputFocus()) return;
     const { inputValue: prevInputValue } = this._state;
     if (this.menuListRef && this.menuListRef.contains(document.activeElement)) {
       this.inputRef!.focus();
@@ -1059,6 +1065,45 @@ class Select extends EventEmitter {
     return this.state.value;
   };
 
+  isValueSortable = (): boolean => {
+    return (
+      this.props.multiple &&
+      this.props.sortable &&
+      !this.props.disabeld &&
+      !this.state.isDisabled
+    );
+  };
+
+  /** Move one selected value to its final index without changing input/menu state. */
+  reorderValue = (fromIndex: number, toIndex: number): Select => {
+    const { value, focusedValue } = this.state;
+    if (
+      !this.isValueSortable() ||
+      !Number.isInteger(fromIndex) ||
+      !Number.isInteger(toIndex) ||
+      fromIndex < 0 ||
+      toIndex < 0 ||
+      fromIndex >= value.length ||
+      toIndex >= value.length ||
+      fromIndex === toIndex
+    )
+      return this;
+
+    const nextValue = value.slice();
+    const [option] = nextValue.splice(fromIndex, 1);
+    nextValue.splice(toIndex, 0, option);
+    this.setState({
+      focusedValue: nextValue.filter((item) => focusedValue.includes(item)),
+    });
+    this.onChange(nextValue, {
+      action: 'reorder-value',
+      option,
+      fromIndex,
+      toIndex,
+    });
+    return this;
+  };
+
   getFocusedValue = (): Value => {
     return this.props.multiple ? this.state.focusedValue : this.state.value;
   };
@@ -1162,6 +1207,7 @@ class Select extends EventEmitter {
 
   setState(props: Partial<State>): Select {
     this._state = { ...this._state, ...props };
+    this.valueDrag.validate();
     this.emit('state-updated');
     return this;
   }
@@ -1550,7 +1596,7 @@ class Select extends EventEmitter {
    * Helpers
    */
 
-  ariaOnChange = (value: Option, actionMeta: ActionMeta) => { };
+  ariaOnChange = (value: Option, actionMeta: ActionMeta) => {};
 
   hasValue(): boolean {
     return this._state.value.length > 0;

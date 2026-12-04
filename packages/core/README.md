@@ -109,6 +109,9 @@ select.on('change', (value, actionMeta) => {
 | `minInputLength` | `number` | `0` | Min chars before menu/results. |
 | `minMenuHeight` | `number` | `140` | Minimum menu height. |
 | `multiple` | `boolean` | `false` | Enable multi-value mode. |
+| `sortable` | `boolean` | `false` | Allow selected tokens to be reordered in multiple mode. |
+| `showDragHandle` | `boolean` | `true` | Show a dedicated drag grip in companion UI packages. |
+| `dragHandle` | `(props) => any \| null` | `null` | Optional grip renderer for companion UI packages. |
 | `name` | `string` | `undefined` | Hidden input name for forms. |
 | `noOptionsMessage` | `string \| () => string` | `() => 'No options'` | Message with empty results. |
 | `open` | `boolean` | `undefined` | Controlled menu open state. |
@@ -166,3 +169,26 @@ select.on('change', (value, actionMeta) => {
 
 - This package is UI-framework agnostic, but optimized for companion Vue wrappers.
 - For component-level usage, prefer `@cohensive/select-vue-2` or `@cohensive/select-vue-3`.
+
+## Reordering selected values
+
+`select.reorderValue(fromIndex, toIndex)` moves one token to its final array index
+and returns the select instance. Enable `multiple` and `sortable` first:
+
+```ts
+select.setProps({ multiple: true, sortable: true });
+select.reorderValue(0, 1);
+```
+
+The operation creates a new array without mutating option objects. It uses the
+existing change callback/event contract with metadata
+`{ action: 'reorder-value', option, fromIndex, toIndex }`. With an `onChange`
+callback, the owner remains responsible for applying the updated value through
+`setProps`, just as for other value changes. No-op or invalid indices, single
+mode, and disabled controls emit nothing. Search text, menu state, and focused
+token membership are preserved.
+
+The Vue packages provide native dragging, a `value-drag-handle` slot,
+`theme.valueDragHandle`, and the prefixed `value-drag-handle` CSS class.
+Set `showDragHandle: false` to drag whole tokens. Option values returned by
+`getOptionValue` must uniquely identify tokens and are used as stable render keys.

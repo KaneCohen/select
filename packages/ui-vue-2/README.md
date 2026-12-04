@@ -96,6 +96,9 @@ const options = [
 | `value` | `Option[]` | `[]` | Selected value(s). Use with `@update:value`. |
 | `options` | `Array<Option \| Group>` | `[]` | Menu data source. Supports flat and grouped options. |
 | `multiple` | `boolean` | `false` | Enables tokenfield multi-select mode. |
+| `sortable` | `boolean` | `false` | Enables native drag-and-drop sorting in multiple mode. |
+| `showDragHandle` | `boolean` | `true` | Shows a dedicated drag grip; when false, drag the token itself. |
+| `dragHandle` | `(props: ValueProps) => VNode \| VNode[] \| null` | `null` | Custom grip content, overridden by the `value-drag-handle` slot. |
 | `searchable` | `boolean` | `false` | Enables text search/filter input behavior. |
 | `clearable` | `boolean` | `true` | Allows clearing selected value(s). |
 | `placeholder` | `string` | `'Select...'` | Placeholder text in control. |
@@ -196,3 +199,41 @@ methods: {
 ```js
 import { Select } from '@cohensive/select-vue-2';
 ```
+
+## Token sorting
+
+Enable `multiple` and `sortable` to reorder selected tokens. Sorting is off by
+default. A successful drop emits `update:value` once with the reordered array;
+the `onChange` callback receives `{ action: 'reorder-value', option, fromIndex, toIndex }`.
+Only the dragged token moves, even when several tokens are focused. Cancellation
+and drops that keep the same order emit no change.
+
+```vue
+<Select :value.sync="value" :options="options" multiple sortable>
+  <template #value-drag-handle="{ props }">
+    <span :title="'Drag ' + props.option.label">⋮⋮</span>
+  </template>
+</Select>
+```
+
+The handle slot takes precedence over `dragHandle(props)`, which takes
+precedence over the built-in SVG grip. The renderer receives `ValueProps` and
+returns Vue nodes. Custom content belongs inside the library's draggable wrapper;
+use a non-interactive element such as a span or SVG.
+
+Style the handle with `theme.valueDragHandle` (a string or function receiving
+`value`, `focused`, and `dragging` alongside common theme props), or with
+`.vue-select__value-drag-handle`. `classNamePrefix` changes that CSS prefix.
+The token's `theme.multipleValue` function additionally receives `sortable`,
+`dragging`, and `dropPosition` (`'before'`, `'after'`, or `null`).
+
+Set `:show-drag-handle="false"` to hide the handle and drag the token instead.
+The remove button remains clickable and never starts a drag. Sorting is disabled
+when the control is disabled (`disabeld`, preserving the existing prop spelling).
+
+This uses native HTML drag-and-drop with the browser's drag preview. Native touch
+dragging is available in current Chrome for Android and Safari on iPhone from
+iOS 15 (typically by holding and dragging). Mobile support varies; Firefox for
+Android and Samsung Internet are listed as unsupported in the
+[browser compatibility table](https://caniuse.com/dragndrop). No custom touch
+fallback is included.

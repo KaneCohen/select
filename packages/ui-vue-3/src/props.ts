@@ -2,6 +2,7 @@ import Select from '@cohensive/select-core';
 import { defaults } from '@cohensive/select-core/defaults';
 import { State } from '@cohensive/select-core/types';
 import { PropType } from 'vue';
+import { DragHandleRenderer } from './types';
 
 export const selectProps = {
   autoFocus: {
@@ -54,14 +55,14 @@ export const selectProps = {
     default: defaults.clipboardOptionProperty,
   },
 
-  closeMenuOnSelect: {
-    type: Boolean,
-    default: defaults.closeMenuOnSelect,
-  },
-
   closeMenuOnScroll: {
     type: [Boolean, Function],
     default: defaults.closeMenuOnScroll,
+  },
+
+  closeMenuOnSelect: {
+    type: Boolean,
+    default: defaults.closeMenuOnSelect,
   },
 
   controlShouldRenderValue: {
@@ -89,14 +90,19 @@ export const selectProps = {
     default: defaults.disabeld,
   },
 
+  dragHandle: {
+    type: Function as PropType<DragHandleRenderer>,
+    default: defaults.dragHandle,
+  },
+
   escapeClearsValue: {
     type: Boolean,
     default: defaults.escapeClearsValue,
   },
 
-  formatOptionLabel: {
+  filterOption: {
     type: Function,
-    default: defaults.formatOptionLabel,
+    default: defaults.filterOption,
   },
 
   formatGroupLabel: {
@@ -104,9 +110,9 @@ export const selectProps = {
     default: defaults.formatGroupLabel,
   },
 
-  filterOption: {
+  formatOptionLabel: {
     type: Function,
-    default: defaults.filterOption,
+    default: defaults.formatOptionLabel,
   },
 
   getGroupLabel: {
@@ -134,11 +140,6 @@ export const selectProps = {
     default: defaults.id,
   },
 
-  inputValue: {
-    type: String,
-    default: defaults.inputValue,
-  },
-
   inputId: {
     type: String,
     default: defaults.inputId,
@@ -147,6 +148,11 @@ export const selectProps = {
   inputType: {
     type: String,
     default: defaults.inputType,
+  },
+
+  inputValue: {
+    type: String,
+    default: defaults.inputValue,
   },
 
   isOptionDisabled: {
@@ -169,19 +175,14 @@ export const selectProps = {
     default: defaults.loading,
   },
 
-  showLoadingMessage: {
-    type: Boolean,
-    default: defaults.showLoadingMessage,
-  },
-
-  showNoOptionsMessage: {
-    type: Boolean,
-    default: defaults.showNoOptionsMessage,
-  },
-
   loadingMessage: {
     type: [String, Function],
     default: defaults.loadingMessage,
+  },
+
+  maxMenuHeight: {
+    type: Number,
+    default: defaults.maxMenuHeight,
   },
 
   maxOptions: {
@@ -192,11 +193,6 @@ export const selectProps = {
   maxValues: {
     type: Number,
     default: defaults.maxValues,
-  },
-
-  maxMenuHeight: {
-    type: Number,
-    default: defaults.maxMenuHeight,
   },
 
   menuPlacement: {
@@ -219,9 +215,19 @@ export const selectProps = {
     default: defaults.menuShouldScrollIntoView,
   },
 
+  minInputLength: {
+    type: Number,
+    default: defaults.minInputLength,
+  },
+
   modelValue: {
     type: [Object, Array],
     default: () => defaults.value,
+  },
+
+  multiple: {
+    type: Boolean,
+    default: defaults.multiple,
   },
 
   name: {
@@ -232,26 +238,6 @@ export const selectProps = {
   noOptionsMessage: {
     type: [String, Function],
     default: defaults.noOptionsMessage,
-  },
-
-  minInputLength: {
-    type: Number,
-    default: defaults.minInputLength,
-  },
-
-  multiple: {
-    type: Boolean,
-    default: defaults.multiple,
-  },
-
-  options: {
-    type: Array,
-    default: () => defaults.options,
-  },
-
-  open: {
-    type: Boolean,
-    default: defaults.open,
   },
 
   onBlur: {
@@ -279,19 +265,14 @@ export const selectProps = {
     default: defaults.onKeyDown,
   },
 
-  onMenuOpen: {
-    type: Function,
-    default: defaults.onMenuOpen,
-  },
-
   onMenuClose: {
     type: Function,
     default: defaults.onMenuClose,
   },
 
-  onMenuScrollToTop: {
+  onMenuOpen: {
     type: Function,
-    default: defaults.onMenuScrollToTop,
+    default: defaults.onMenuOpen,
   },
 
   onMenuScrollToBottom: {
@@ -299,9 +280,14 @@ export const selectProps = {
     default: defaults.onMenuScrollToBottom,
   },
 
-  openMenuOnFocus: {
+  onMenuScrollToTop: {
+    type: Function,
+    default: defaults.onMenuScrollToTop,
+  },
+
+  open: {
     type: Boolean,
-    default: defaults.openMenuOnFocus,
+    default: defaults.open,
   },
 
   openMenuOnClick: {
@@ -309,14 +295,24 @@ export const selectProps = {
     default: defaults.openMenuOnClick,
   },
 
-  placeholder: {
-    type: String,
-    default: defaults.placeholder,
+  openMenuOnFocus: {
+    type: Boolean,
+    default: defaults.openMenuOnFocus,
+  },
+
+  options: {
+    type: Array,
+    default: () => defaults.options,
   },
 
   pageSize: {
     type: Number,
     default: defaults.pageSize,
+  },
+
+  placeholder: {
+    type: String,
+    default: defaults.placeholder,
   },
 
   rtl: {
@@ -344,9 +340,29 @@ export const selectProps = {
     default: defaults.setValueOnPaste,
   },
 
-  tailwind: {
+  showDragHandle: {
     type: Boolean,
-    default: false,
+    default: defaults.showDragHandle,
+  },
+
+  showLoadingMessage: {
+    type: Boolean,
+    default: defaults.showLoadingMessage,
+  },
+
+  showNoOptionsMessage: {
+    type: Boolean,
+    default: defaults.showNoOptionsMessage,
+  },
+
+  sortable: {
+    type: Boolean,
+    default: defaults.sortable,
+  },
+
+  spacing: {
+    type: Object,
+    default: () => defaults.spacing,
   },
 
   tabIndex: {
@@ -354,9 +370,9 @@ export const selectProps = {
     default: defaults.tabIndex,
   },
 
-  spacing: {
-    type: Object,
-    default: () => defaults.spacing,
+  tailwind: {
+    type: Boolean,
+    default: false,
   },
 
   theme: {
@@ -386,14 +402,14 @@ export const creatableProps = {
     default: defaults.formatCreateLabel,
   },
 
-  isValidNewOption: {
-    type: Function,
-    default: defaults.isValidNewOption,
-  },
-
   getNewOptionData: {
     type: Function,
     default: defaults.getNewOptionData,
+  },
+
+  isValidNewOption: {
+    type: Function,
+    default: defaults.isValidNewOption,
   },
 
   onCreateOption: {
@@ -422,14 +438,14 @@ export const asyncProps = {
     default: defaults.defaultOptions,
   },
 
-  loadOptions: {
-    type: Function,
-    default: defaults.loadOptions,
-  },
-
   isLoading: {
     type: Boolean,
     default: defaults.isLoading,
+  },
+
+  loadOptions: {
+    type: Function,
+    default: defaults.loadOptions,
   },
 };
 
@@ -438,12 +454,14 @@ export const commonProps = {
     type: Object as PropType<Select>,
     required: true,
   },
-  state: {
-    type: Object as PropType<State>,
-    required: true,
-  },
+
   slots: {
     type: Object as PropType<object>,
+    required: true,
+  },
+
+  state: {
+    type: Object as PropType<State>,
     required: true,
   },
 };
@@ -452,48 +470,63 @@ export const selectCommonProps = {
   clearValue: {
     type: Function,
   },
-  getValue: {
-    type: Function,
-  },
-  getFocusedValue: {
-    type: Function,
-  },
-  getFocusedValues: {
-    type: Function,
-  },
-  getFocusedOption: {
-    type: Function,
-  },
-  getElementId: {
-    type: Function,
-  },
-  getThemeClass: {
-    type: Function,
-  },
+
   getClass: {
     type: Function,
   },
+
+  getElementId: {
+    type: Function,
+  },
+
+  getFocusedOption: {
+    type: Function,
+  },
+
+  getFocusedValue: {
+    type: Function,
+  },
+
+  getFocusedValues: {
+    type: Function,
+  },
+
   getState: {
     type: Function,
   },
+
+  getThemeClass: {
+    type: Function,
+  },
+
+  getValue: {
+    type: Function,
+  },
+
   hasValue: {
     type: Boolean,
   },
+
   multiple: {
     type: Boolean,
   },
-  rtl: {
-    type: Boolean,
-  },
+
   options: {
     type: Array,
   },
+
+  rtl: {
+    type: Boolean,
+  },
+
   selectOption: {
     type: Function,
   },
+
   selectProps: {
     type: Object,
   },
+
   setValue: {
     type: Function,
   },

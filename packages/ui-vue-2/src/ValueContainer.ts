@@ -19,7 +19,7 @@ export default {
 
     if ((value.length && !inputValue) || (value.length && multiple)) {
       value.forEach((option: Option, i: number) => {
-        children.push(h(Value, {props: {...props, option, id: `${i}`}}));
+        children.push(h(Value, {key: `value-${select.getOptionValue(option)}`, props: {...props, option, id: `${i}`}}));
       });
     } else if (!inputValue) {
       children.push(h(Placeholder, {key: 'placeholder', props}));
@@ -55,7 +55,12 @@ export default {
     return h(
       'div',
       {
-        class: [...classes].filter((v: string) => v.length)
+        class: [...classes].filter((v: string) => v.length),
+        on: {
+          dragover: select.valueDrag.onDragOver,
+          dragleave: select.valueDrag.onDragLeave,
+          drop: select.valueDrag.onDrop,
+        },
       },
       children
     );

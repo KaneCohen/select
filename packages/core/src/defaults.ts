@@ -28,6 +28,7 @@ export const selectConfigs: SelectConfigs = {
   creatable: false,
   delimiters: [],
   disabeld: false,
+  showDragHandle: true,
   escapeClearsValue: false,
   filterOption: createFilter(),
   formatGroupLabel: null,
@@ -86,6 +87,7 @@ export const selectConfigs: SelectConfigs = {
   open: undefined,
   placeholder: 'Select...',
   pageSize: 5,
+  dragHandle: null,
   rtl: false,
   screenReaderStatus: ({ count }: { count: number }): string => {
     return `${count} result${count !== 1 ? 's' : ''} available`;
@@ -93,6 +95,7 @@ export const selectConfigs: SelectConfigs = {
   searchable: false,
   setValueOnBlur: false,
   setValueOnPaste: true,
+  sortable: false,
   spacing: {
     baseUnit: 4,
     controlHeight: 38,
@@ -145,6 +148,9 @@ export const stateDefaults: State = {
   newOption: null,
   focusedOption: null,
   focusedValue: [],
+  draggedValue: null,
+  valueDropTarget: null,
+  valueDropPosition: null,
   isOpen: false,
   isFocused: false,
   isDisabled: false,

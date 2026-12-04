@@ -24,6 +24,19 @@ export function renderCross(h: CreateElement, size: number): VNode {
   ]);
 }
 
+export function renderDragHandle(h: CreateElement, size: number): VNode {
+  return h('svg', {
+    attrs: {
+      height: size,
+      width: size,
+      viewBox: '0 0 20 20',
+      'aria-hidden': 'true',
+    },
+  }, [h('path', {
+    attrs: { d: 'M6 3h3v3H6zm5 0h3v3h-3zM6 8h3v3H6zm5 0h3v3h-3zM6 13h3v3H6zm5 0h3v3h-3z' },
+  })]);
+}
+
 function renderLoadingDot(h: CreateElement, classes: string[], delay: number): VNode {
   return h(
     'span',

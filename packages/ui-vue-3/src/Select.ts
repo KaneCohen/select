@@ -84,6 +84,7 @@ export default defineComponent({
     });
 
     onBeforeUnmount(() => {
+      select.valueDrag.dispose();
       select.stopListeningComposition();
       select.stopListeningToTouch();
     });

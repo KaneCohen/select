@@ -25,6 +25,11 @@ export default Vue.extend({
         if (props.tailwind && !props.theme) {
           props.theme = theme;
         }
+        // The deep watcher sends all props, including an unchanged, uncontrolled
+        // inputValue. Do not clear the user's search when only value/order changes.
+        if (props.inputValue === this.select.props.inputValue) {
+          delete props.inputValue;
+        }
         this.select.setProps(props);
       },
       deep: true,
@@ -56,6 +61,7 @@ export default Vue.extend({
   },
 
   beforeDestroy() {
+    this.select.valueDrag.dispose();
     this.select.stopListeningComposition();
     this.select.stopListeningToTouch();
   },

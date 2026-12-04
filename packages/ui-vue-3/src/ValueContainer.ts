@@ -13,7 +13,7 @@ export default function ValueContainer(props: CommonProps): VNode {
 
   if ((value.length && !inputValue) || (value.length && multiple)) {
     value.forEach((option: Option, i: number) => {
-      children.push(h(Value, {...props, option, id: `${i}`}));
+      children.push(h(Value, {...props, option, id: `${i}`, key: `value-${select.getOptionValue(option)}`}));
     });
   } else if (!inputValue) {
     children.push(h(Placeholder, {key: 'placeholder', ...props}));
@@ -49,7 +49,10 @@ export default function ValueContainer(props: CommonProps): VNode {
   return h(
     'div',
     {
-      class: [...classes].filter((v: string) => v.length)
+      class: [...classes].filter((v: string) => v.length),
+      onDragover: select.valueDrag.onDragOver,
+      onDragleave: select.valueDrag.onDragLeave,
+      onDrop: select.valueDrag.onDrop,
     },
     children
   );

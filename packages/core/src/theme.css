@@ -27,7 +27,37 @@
 }
 
 .vue-select__multiple-value {
-  @apply box-border flex items-stretch content-center overflow-hidden bg-gray-300 rounded dark:bg-gray-700;
+  @apply relative box-border flex items-stretch content-center overflow-hidden bg-gray-300 rounded dark:bg-gray-700;
+}
+
+.vue-select__value-drag-handle {
+  @apply flex items-center pl-1 pr-0 opacity-50 hover:opacity-100 cursor-grab active:cursor-grabbing fill-gray-800 dark:fill-gray-300;
+}
+
+.vue-select__multiple-value--is-sortable {
+  @apply cursor-grab;
+}
+
+.vue-select__multiple-value--is-dragging {
+  @apply opacity-50 cursor-grabbing;
+}
+
+.vue-select__multiple-value--drop-before::before,
+.vue-select__multiple-value--drop-after::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  width: 2px;
+  pointer-events: none;
+  @apply bg-blue-500;
+}
+
+.vue-select__multiple-value--drop-before::before {
+  inset-inline-start: 0;
+}
+
+.vue-select__multiple-value--drop-after::after {
+  inset-inline-end: 0;
 }
 
 .vue-select__multiple-value--is-focused {
@@ -36,6 +66,10 @@
 
 .vue-select__multiple-value-label {
   @apply p-1 pl-2 overflow-hidden text-xs text-ellipsis whitespace-nowrap;
+}
+
+.vue-select__multiple-value-label--is-sortable {
+  @apply pl-1;
 }
 
 .vue-select__multiple-value-remove {

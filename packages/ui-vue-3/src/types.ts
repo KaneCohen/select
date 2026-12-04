@@ -2,6 +2,8 @@ import { VNode } from "vue";
 import Select from "@cohensive/select-core";
 import { Option, SelectGroup, SelectOption, State } from "@cohensive/select-core/types";
 
+export type DragHandleRenderer = (props: ValueProps) => VNode | VNode[] | null;
+
 export type CommonProps = {
   select: Select;
   state: State;

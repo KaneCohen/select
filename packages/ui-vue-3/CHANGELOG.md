@@ -1,5 +1,17 @@
 # @cohensive/select-vue-3
 
+## 0.16.0
+
+### Minor Changes
+
+- Add opt-in native token sorting in multiple mode, with configurable drag handles,
+  custom handle renderers and slots, and shared theme and CSS hooks.
+
+### Patch Changes
+
+- Updated dependencies
+  - @cohensive/select-core@0.16.0
+
 ## 0.15.1
 
 ### Patch Changes

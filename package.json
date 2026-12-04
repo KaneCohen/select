@@ -43,6 +43,7 @@
   },
   "browser": {},
   "scripts": {
+    "test": "npm run build && node --test packages/core/test/*.test.cjs",
     "dev": "preconstruct dev && npm run theme",
     "watch": "sh -c 'npm run theme && npm run theme:watch & preconstruct watch'",
     "build": "preconstruct build",
@@ -50,6 +51,7 @@
     "theme:watch": "tailwindcss -i ./packages/core/src/theme.css -o ./packages/core/dist/select.css --watch",
     "changeset": "changeset",
     "version-packages": "changeset version",
-    "release": "npm run build && npm run theme && changeset publish"
+    "release": "npm run build && npm run theme && changeset publish",
+    "build:demo": "npm run build && npm run theme && npm --prefix ../demo/ui-vue-2 run build && npm --prefix ../demo/ui-vue-3 run build"
   }
 }

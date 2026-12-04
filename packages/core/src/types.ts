@@ -208,6 +208,9 @@ export type SelectConfigs = {
    */
   disabeld?: boolean;
 
+  /** Show a drag handle when multiple-value sorting is enabled. */
+  showDragHandle?: boolean;
+
   /**
    * Clear all values when user presses escape AND the menu is closed.
    */
@@ -464,6 +467,12 @@ export type SelectConfigs = {
    */
   rtl?: boolean;
 
+  /** Custom handle renderer used by the companion UI packages. */
+  dragHandle?: ((props: any) => any) | null;
+
+  /** Allow selected values to be reordered in multiple mode. */
+  sortable?: boolean;
+
   /**
    * Status to relay to screen reader.
    */
@@ -621,6 +630,9 @@ export type State = {
   newOption: Option | null;
   focusedOption: Option | null;
   focusedValue: Options;
+  draggedValue: Option | null;
+  valueDropTarget: Option | null;
+  valueDropPosition: 'before' | 'after' | null;
   isOpen: boolean;
   isFocused: boolean;
   isDisabled: boolean;
@@ -668,6 +680,7 @@ export type Action =
   | 'select-option'
   | 'deselect-option'
   | 'remove-value'
+  | 'reorder-value'
   | 'pop-value'
   | 'set-value'
   | 'clear'
@@ -677,6 +690,8 @@ export type ActionMeta = {
   action: Action;
   option?: Option | undefined;
   removedValue?: Options;
+  fromIndex?: number;
+  toIndex?: number;
   name?: string;
 };
 

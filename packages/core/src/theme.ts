@@ -5,9 +5,15 @@ interface ControlProps extends CommonProps {
   open: boolean;
 }
 
-interface MultipleValueProps extends CommonProps {
+interface MultipleValueLabelProps extends CommonProps {
   value: Value;
+  sortable?: boolean;
+}
+
+interface MultipleValueProps extends MultipleValueLabelProps {
   focused: boolean;
+  dragging?: boolean;
+  dropPosition?: 'before' | 'after' | null;
 }
 
 interface ClearIndicatorProps extends CommonProps {
@@ -43,9 +49,17 @@ export const theme = {
   placeholder: 'row-start-1 col-start-1 row-end-2 col-end-3',
   value: 'row-start-1 col-start-1 row-end-2 col-end-3 max-w-full whitespace-pre text-ellipsis overflow-hidden',
   multipleValue: (props: MultipleValueProps) => {
-    return `flex items-stretch content-center overflow-hidden rounded box-border bg-gray-300 dark:bg-gray-700 ${props.focused ? 'ring-1 ring-offset-0 ring-offset-black ring-gray-500 ring-inset' : ''}`;
+    const dropMarker = props.dropPosition === 'before'
+      ? "before:absolute before:inset-y-0 before:start-0 before:w-0.5 before:bg-blue-500 before:pointer-events-none before:content-['']"
+      : props.dropPosition === 'after'
+        ? "after:absolute after:inset-y-0 after:end-0 after:w-0.5 after:bg-blue-500 after:pointer-events-none after:content-['']"
+        : '';
+    return `relative flex items-stretch content-center overflow-hidden rounded box-border bg-gray-300 dark:bg-gray-700 ${props.focused ? 'ring-1 ring-offset-0 ring-offset-black ring-gray-500 ring-inset' : ''} ${props.sortable && !props.selectProps.showDragHandle ? 'cursor-grab' : ''} ${props.dragging ? 'opacity-50 cursor-grabbing' : ''} ${dropMarker}`;
   },
-  multipleValueLabel: 'p-1 pl-2 text-ellipsis overflow-hidden whitespace-nowrap text-xs',
+  valueDragHandle: 'flex items-center pl-1 pr-0 opacity-50 hover:opacity-100 cursor-grab active:cursor-grabbing fill-gray-800 dark:fill-gray-300',
+  multipleValueLabel: (props: MultipleValueLabelProps) => {
+    return `p-1 ${props.sortable ? 'pl-1' : 'pl-2'} text-ellipsis overflow-hidden whitespace-nowrap text-xs`;
+  },
   multipleValueRemove: 'flex items-center px-1 rounded box-border border-0 bg-transparent opacity-50 hover:opacity-100 fill-gray-800 dark:fill-gray-300',
   inputContainer: 'inline-grid flex-auto row-start-1 col-start-1 row-end-2 col-end-3 h-full',
   input: 'w-full p-0 row-start-1 col-start-2 row-end-auto col-end-auto outline-none outline-0 border-0 ring-0 bg-transparent focus:outline-0 focus:ring-0',

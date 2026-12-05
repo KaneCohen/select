@@ -17,8 +17,8 @@ entrypoints, included in their parent package rather than published separately.
 
 ## Development
 
-Run commands from this monorepo directory. See [current release checks](#current-release-checks)
-for the existing lockfile and type-check issues before preparing a release.
+Run commands from this monorepo directory. The test suite uses jsdom and requires
+Node.js 22.22.2+, 24.15.0+, or 26+ on the corresponding supported release line.
 
 ```sh
 npm ci
@@ -78,7 +78,8 @@ npm exec -- tsc -b
 npm pack --workspaces --dry-run
 ```
 
-`npm test` builds all packages before running the core regression tests. Generate
+`npm test` builds all packages before running core regression tests and DOM
+integration tests against both Vue runtimes. Generate
 the theme afterward so `packages/core/dist/select.css` is present. Resolve check
 failures before publishing; the release script does not run these checks.
 
@@ -140,13 +141,6 @@ and skips versions that are already published.
 
 ## Current release checks
 
-The publishing review found two issues to resolve before the next release:
-
-- `npm ci --dry-run --ignore-scripts` fails because `package-lock.json` is out of
-  sync with the root and workspace manifests. Synchronize it with
-  `npm install --package-lock-only --ignore-scripts`, review and commit the diff,
-  then confirm a clean `npm ci` succeeds. Synchronize it again after versioning.
-- `npm exec -- tsc -b` reports an existing Vue 2 error in
-  `packages/ui-vue-2/src/Typehead.ts`: the inline style uses `opacity: number | null`.
-  The bundle build succeeds, so a successful `npm run release` build does not
-  establish that type checking passes.
+The npm lockfile is synchronized with the workspace manifests. The Vue 2 input
+style type error has been fixed. Run the release validation commands above
+before publishing; the release script itself does not run tests or type checks.

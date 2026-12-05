@@ -1,4 +1,4 @@
-import { h, defineComponent, VNode, PropType, ref, onUpdated } from 'vue';
+import { h, defineComponent, VNode, PropType, ref, onMounted, onUpdated } from 'vue';
 import { SelectOption } from "@cohensive/select-core/types";
 
 export default defineComponent({
@@ -56,11 +56,13 @@ export default defineComponent({
   setup(props): () => VNode {
     const optionRef = ref<HTMLDivElement | null>(null);
 
-    onUpdated(() => {
+    const updateFocusedRef = () => {
       if (props.focused && optionRef.value) {
         props.setFocusedOptionRef(optionRef.value);
       }
-    });
+    };
+    onMounted(updateFocusedRef);
+    onUpdated(updateFocusedRef);
 
     return () => {
       const {

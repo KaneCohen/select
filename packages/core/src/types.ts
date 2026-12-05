@@ -595,7 +595,7 @@ export type AsyncConfigs = {
   /**
    * Object containing configs used in default async implementation.
    */
-  asyncOptions?: AsyncOptions;
+  asyncOptions?: Partial<AsyncOptions>;
 
   /**
    * If set, options returned via async will be cached for a given input.
@@ -644,7 +644,9 @@ export type State = {
 
 export type OptionalProps = SelectConfigs & CreatableConfigs & AsyncConfigs;
 
-export type Props = Required<SelectConfigs & CreatableConfigs & AsyncConfigs>;
+export type Props = Required<SelectConfigs & CreatableConfigs & AsyncConfigs> & {
+  asyncOptions: AsyncOptions;
+};
 
 export type ScrollHandler = (event: Event) => boolean;
 

@@ -41,9 +41,12 @@ export default defineComponent({
         ref: inputRef,
         class: classes.filter((v: string) => v.length),
         type: select.props.inputType,
+        id: select.props.inputId || undefined,
+        disabled: select.state.isDisabled,
+        readOnly: !select.props.searchable,
         value: select.state.inputValue,
         spellcheck: false,
-        tabindex: 0,
+        tabindex: select.props.tabIndex,
         style: {
           minWidth: '2px',
           opacity: select.state.inputIsHidden ? 0 : null,

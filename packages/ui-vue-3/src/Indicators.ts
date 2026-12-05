@@ -111,7 +111,8 @@ function renderClearIndicator(props: CommonProps): VNode {
     {
       class: [...classes].filter((v: string) => v.length),
       focusable: true,
-      tabindex: 0,
+      tabindex: select.state.isDisabled ? -1 : 0,
+      'aria-disabled': select.state.isDisabled ? 'true' : undefined,
       onMousedown(e: MouseEvent) {
         select.onClearIndicatorMouseDown(e);
       },
@@ -158,7 +159,8 @@ function renderDropdownIndicator(props: CommonProps): VNode {
     {
       class: [...classes].filter((v: string) => v.length),
       focusable: true,
-      tabindex: 0,
+      tabindex: select.state.isDisabled ? -1 : 0,
+      'aria-disabled': select.state.isDisabled ? 'true' : undefined,
       onMousedown(e: MouseEvent) {
         select.onDropdownIndicatorMouseDown(e);
       },

@@ -131,7 +131,7 @@ select.on('change', (value, actionMeta) => {
 | `pageSize` | `number` | `5` | Jump size for PageUp/PageDown. |
 | `rtl` | `boolean` | `false` | Right-to-left behavior. |
 | `screenReaderStatus` | `({count}) => string` | built-in | Accessibility status text. |
-| `searchable` | `boolean` | `false` | Enable search input behavior. |
+| `searchable` | `boolean` | `true` | Enable search input behavior. |
 | `setValueOnBlur` | `boolean` | `false` | Apply input as value on blur when valid. |
 | `setValueOnPaste` | `boolean` | `true` | Parse pasted values into selections. |
 | `spacing` | `{ baseUnit, controlHeight, menuGutter }` | `{4,38,8}` | Spacing tokens used by UI layers. |
@@ -157,13 +157,39 @@ select.on('change', (value, actionMeta) => {
 | `async` | `boolean` | `false` | Enable async option loading mode. |
 | `cacheOptions` | `boolean` | `true` | Cache async results by input value. |
 | `defaultOptions` | `OptionsOrGroups \| boolean` | `undefined` | Options shown for empty input in async mode. |
-| `loadOptions` | `(inputValue, props, abortController, callback?) => Promise\|void` | `undefined` | Async options resolver. |
+| `loadOptions` | `(inputValue, props, abortController, callback?) => Promise\|void` | built-in fetch loader | Async resolver; uses `asyncOptions.url` unless overridden. |
 | `isLoading` | `boolean` | `undefined` | Loading-state override. |
 | `asyncOptions.url` | `string \| null` | `null` | Default async fetch URL. |
 | `asyncOptions.delay` | `number` | `300` | Debounce delay before async request. |
 | `asyncOptions.queryParam` | `string` | `'q'` | Query parameter name for input value. |
 | `asyncOptions.params` | `Record<string, any>` | `{}` | Extra query params. |
 | `asyncOptions.requestOptions` | `Record<string, any>` | `{ method: 'GET', cache: 'no-cache', headers: { 'Content-Type': 'application/json' } }` | Fetch options for default async loader. |
+
+## Async loading and lifecycle
+
+For built-in fetching, set `async: true` and
+`asyncOptions: { url: 'https://example.com/options' }`. Async settings are merged
+with their defaults, including partial updates through `setProps`. Requests
+preserve existing URL parameters and apply the configured search parameter and
+`params`; configured keys override matching URL parameters. Custom `loadOptions`
+functions can return a Promise or invoke their callback.
+
+Changing the search input cancels queued work and aborts active requests.
+Cancelled or obsolete results cannot replace current results or clear a newer
+request's loading state. Custom loaders should honor the supplied
+`AbortController.signal` when possible. Native `AbortError` and `CanceledError`
+cancellations are ignored.
+
+Call `select.dispose()` when removing a custom UI. It is idempotent and cancels
+pending loads, aborts active requests, releases dragging/composition/touch
+listeners, removes engine event subscriptions, and clears element references.
+Custom UIs remain responsible for their own DOM listeners. Both Vue wrappers
+call it automatically and also clean up their document scroll listeners.
+
+`searchable` defaults to `true`. Set it to `false` to prevent user input from
+changing search text while preserving keyboard selection. The existing
+`disabeld` prop is synchronized with disabled state; user interactions cannot
+open or change a disabled control.
 
 ## Notes
 

@@ -1,5 +1,22 @@
 # @cohensive/select-core
 
+## 0.16.1
+
+### Patch Changes
+
+- Fix scroll listener teardown and dynamic configuration in both Vue wrappers.
+  Honor inputId, tabIndex, searchable, and the existing disabeld prop, and submit
+  selected values through named hidden form fields.
+
+  Enable the built-in URL loader by default, send configured query parameters and
+  abort signals, and prevent cancelled async results from updating removed or
+  newer controls. Add idempotent core disposal and allow partial async settings.
+
+  Fix Vue 2 asyncOptions forwarding, option pointer events, focused-option refs,
+  and its input opacity type error. Default searchable to true to preserve the
+  previously observed search behavior; explicit false disables typed search while
+  preserving keyboard selection.
+
 ## 0.16.0
 
 ### Minor Changes

@@ -18,6 +18,17 @@ export default Vue.extend({
     };
   },
 
+  methods: {
+    syncScrollListener() {
+      const doc = this.select.inputRef?.ownerDocument;
+      if (!doc) return;
+      doc.removeEventListener('scroll', this.select.onScroll, true);
+      if (this.select.props.closeMenuOnScroll) {
+        doc.addEventListener('scroll', this.select.onScroll, true);
+      }
+    },
+  },
+
   watch: {
     $props: {
       handler() {
@@ -31,6 +42,7 @@ export default Vue.extend({
           delete props.inputValue;
         }
         this.select.setProps(props);
+        this.syncScrollListener();
       },
       deep: true,
       immediate: true,
@@ -39,10 +51,6 @@ export default Vue.extend({
 
   mounted() {
     const select = this.select;
-    if (select.props.autoFocus) {
-      select.focus();
-    }
-
     select.startListeningComposition();
     select.startListeningToTouch();
 
@@ -50,10 +58,7 @@ export default Vue.extend({
       this.$emit('update:value', [...newValue]);
     });
 
-    if (select.props.closeMenuOnScroll && document && document.addEventListener) {
-      // Listen to all scroll events, and filter them out inside of 'onScroll'
-      document.addEventListener('scroll', select.onScroll, true);
-    }
+    this.syncScrollListener();
 
     if (select.props.autoFocus) {
       select.focusInput();
@@ -61,9 +66,9 @@ export default Vue.extend({
   },
 
   beforeDestroy() {
-    this.select.valueDrag.dispose();
-    this.select.stopListeningComposition();
-    this.select.stopListeningToTouch();
+    const select = this.select;
+    select.inputRef?.ownerDocument.removeEventListener('scroll', select.onScroll, true);
+    select.dispose();
   },
 
   render(h: CreateElement): VNode {

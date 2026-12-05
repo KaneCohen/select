@@ -30,6 +30,21 @@ export default defineComponent({
     let currentProps = resolveProps(rawProps);
     const select = new Select(currentProps);
     const state = ref(select.state);
+    const updateState = () => {
+      state.value = select.state;
+    };
+    const updateValue = (newValue: any) => emit('update:modelValue', [...newValue]);
+    select.on('state-updated', updateState);
+    select.on('change', updateValue);
+
+    let scrollDocument: Document | null = null;
+    const syncScrollListener = () => {
+      if (!scrollDocument) return;
+      scrollDocument.removeEventListener('scroll', select.onScroll, true);
+      if (select.props.closeMenuOnScroll) {
+        scrollDocument.addEventListener('scroll', select.onScroll, true);
+      }
+    };
 
     // Watch for changes in props and update the select instance accordingly
     watch(
@@ -48,35 +63,17 @@ export default defineComponent({
 
         if (Object.keys(changedProps).length) {
           select.setProps(changedProps);
+          if ('closeMenuOnScroll' in changedProps) syncScrollListener();
         }
       },
       { deep: true, immediate: true }
     );
 
     onMounted(() => {
-      if (select.props.autoFocus) {
-        select.focus();
-      }
-
       select.startListeningComposition();
       select.startListeningToTouch();
-
-      select.on('state-updated', () => {
-        state.value = select.state;
-      });
-
-      select.on('change', (newValue: any) => {
-        emit('update:modelValue', [...newValue]);
-      });
-
-      if (
-        select.props.closeMenuOnScroll &&
-        document &&
-        document.addEventListener
-      ) {
-        // Listen to all scroll events, and filter them out inside of 'onScroll'
-        document.addEventListener('scroll', select.onScroll, true);
-      }
+      scrollDocument = select.inputRef?.ownerDocument || document;
+      syncScrollListener();
 
       if (select.props.autoFocus) {
         select.focusInput();
@@ -84,9 +81,11 @@ export default defineComponent({
     });
 
     onBeforeUnmount(() => {
-      select.valueDrag.dispose();
-      select.stopListeningComposition();
-      select.stopListeningToTouch();
+      scrollDocument?.removeEventListener('scroll', select.onScroll, true);
+      scrollDocument = null;
+      select.off('state-updated', updateState);
+      select.off('change', updateValue);
+      select.dispose();
     });
 
     return () =>

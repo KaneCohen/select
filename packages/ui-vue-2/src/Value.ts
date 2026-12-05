@@ -70,7 +70,7 @@ export default {
             },
 
             click(e: MouseEvent) {
-              if (select.valueDrag.consumeClick(e)) return;
+              if (select.state.isDisabled || select.valueDrag.consumeClick(e)) return;
               select.focusValue(option, e.shiftKey, e.ctrlKey || e.shiftKey);
             }
           }
@@ -105,7 +105,7 @@ export default {
           h(
             'button',
             {
-              attrs: { type: 'button', draggable: false },
+              attrs: { type: 'button', draggable: false, disabled: select.state.isDisabled },
               class: [
                 select.getThemeClass('multipleValueRemove', {value: option}),
                 select.getClass('multiple-value-remove'),
@@ -113,7 +113,7 @@ export default {
               on: {
                 click(e: MouseEvent) {
                   e.stopPropagation();
-                  if (!select.valueDrag.consumeClick(e)) select.removeValue(option);
+                  if (!select.state.isDisabled && !select.valueDrag.consumeClick(e)) select.removeValue(option);
                 }
               }
             },

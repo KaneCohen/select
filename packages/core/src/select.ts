@@ -3,7 +3,6 @@ import { defaults, stateDefaults } from './defaults';
 import {
   Options,
   Option,
-  SelectConfigs,
   Props,
   State,
   CommonProps,
@@ -27,7 +26,6 @@ import {
 import {
   debounce,
   cleanValue,
-  isDocumentElement,
   notNullish,
   scrollIntoView,
   Throttler,
@@ -229,6 +227,8 @@ class Select extends EventEmitter {
   asyncInputChange: Throttler<[inputValue: string]> | null = null;
   asyncCache: { [name: string]: OptionsOrGroups } = {};
 
+  private disposed = false;
+
   protected _state: State;
 
   get state(): State {
@@ -272,6 +272,7 @@ class Select extends EventEmitter {
     this.props = {
       ...defaults,
       ...props,
+      loadOptions: props.loadOptions || defaults.loadOptions,
       asyncOptions: { ...defaults.asyncOptions, ...props.asyncOptions },
     } as Props;
 
@@ -281,8 +282,9 @@ class Select extends EventEmitter {
       ...stateDefaults,
       ...{
         options: this.props.options,
-        isOpen: !!this.props.open,
-        isFocused: this.props.focused,
+        isOpen: !this.props.disabeld && !!this.props.open,
+        isDisabled: !!this.props.disabeld,
+        isFocused: !this.props.disabeld && this.props.focused,
         isLoading: this.props.loading,
         inputValue: this.props.inputValue || '',
         value: value.slice(0, this.props.maxValues),
@@ -298,12 +300,19 @@ class Select extends EventEmitter {
     return this.state;
   };
 
-  setProps(props: SelectConfigs): Select {
-    const hasProp = (key: keyof SelectConfigs): boolean =>
+  setProps(props: OptionalProps): Select {
+    const hasProp = (key: keyof OptionalProps): boolean =>
       Object.prototype.hasOwnProperty.call(props, key);
 
-    const previousShowDragHandle = this.props.showDragHandle;
-    this.props = { ...defaults, ...this.props, ...props } as Props;
+    const previousProps = this.props;
+    const previousShowDragHandle = previousProps.showDragHandle;
+    this.props = {
+      ...defaults,
+      ...previousProps,
+      ...props,
+      asyncOptions: { ...previousProps.asyncOptions, ...props.asyncOptions },
+    } as Props;
+    this.props.loadOptions = this.props.loadOptions || defaults.loadOptions!;
     if (previousShowDragHandle !== this.props.showDragHandle)
       this.valueDrag.onDragEnd();
     this.valueDrag.validate();
@@ -332,77 +341,121 @@ class Select extends EventEmitter {
       stateProps.value = value.slice(0, this.props.maxValues);
     }
 
+    stateProps.isDisabled = !!this.props.disabeld;
+    if (stateProps.isDisabled) {
+      stateProps.isOpen = false;
+      stateProps.isFocused = false;
+      stateProps.focusedValue = [];
+      this.openAfterFocus = false;
+      this.cancelAsync();
+      stateProps.isLoading = false;
+      this.blurInput();
+    }
+    if (hasProp('inputValue') && stateProps.inputValue !== this._state.inputValue) {
+      this.cancelAsync();
+      if (this.props.async) stateProps.isLoading = false;
+    }
+    if (
+      previousProps.async !== this.props.async ||
+      previousProps.loadOptions !== this.props.loadOptions ||
+      previousProps.asyncOptions.delay !== this.props.asyncOptions.delay
+    ) {
+      this.setAsyncEnvironment();
+      stateProps.isLoading = false;
+    }
+
     // UI packages also need to render changes to configuration-only props.
     this.setState(stateProps);
 
     return this;
   }
 
+  /** Cancel scheduled and active loads, including custom loaders that ignore abort. */
+  cancelAsync(): void {
+    this.asyncInputChange?.cancel();
+    this.asyncInputChange = null;
+    this.abortController?.abort();
+    this.abortController = null;
+  }
+
+  /** Release resources when a UI instance is removed. Safe to call repeatedly. */
+  dispose(): void {
+    if (this.disposed) return;
+    this.disposed = true;
+    this.cancelAsync();
+    this.valueDrag.dispose();
+    this.stopListeningComposition();
+    this.stopListeningToTouch();
+    this.removeAllListeners();
+    this.controlRef = null;
+    this.menuListRef = null;
+    this.inputRef = null;
+    this.focusedOptionRef = null;
+  }
+
   setAsyncEnvironment() {
-    const { async, loadOptions } = this.props;
+    this.cancelAsync();
+    if (!this.props.async || this.disposed || this.props.disabeld) return;
 
-    if (async) {
-      this.asyncInputChange = debounce((inputValue: string) => {
-        const cachedOptions = this.getAsyncCache(inputValue);
-        if (cachedOptions) {
-          this.setState({ options: cachedOptions, isLoading: false });
-          this.focusOption();
-          return;
-        }
+    this.asyncInputChange = debounce((inputValue: string) => {
+      if (inputValue !== this._state.inputValue || this.disposed) return;
+      const cachedOptions = this.getAsyncCache(inputValue);
+      if (cachedOptions) {
+        this.setState({ options: cachedOptions, isLoading: false });
+        this.focusOption();
+        return;
+      }
+      if (!inputValue) {
+        this.setState({ isLoading: false });
+        return;
+      }
 
-        if (!inputValue) {
-          this.setState({ isLoading: false });
-          return;
-        }
-
-        const callback = (options: Readonly<OptionsOrGroups>): void => {
-          this.setAsyncCache(inputValue, [...options]);
-          this.setState({ options: [...options], isLoading: false });
-          this.focusOption();
-        };
-
-        this.abortController?.abort();
-        const controller = (this.abortController = new AbortController());
-        const promise = loadOptions(
-          inputValue,
-          this.props,
-          this.abortController,
-          callback
-        );
-
-        if (promise) {
-          promise
-            .then((options) => {
-              // Only set options if we are on the same input - otherwise just save cache
-              this.setAsyncCache(inputValue, [...options]);
-              if (inputValue == this._state.inputValue) {
-                this.setState({ options: [...options] });
-                this.focusOption();
-              }
-            })
-            .catch((error) => {
-              if (error.name === 'CanceledError') return;
-              throw new Error(error);
-            })
-            .finally(() => {
-              if (!controller.signal.aborted) {
-                this.setState({ isLoading: false });
-              }
-            });
-        }
-      }, this.props.asyncOptions.delay);
-    }
+      const controller = (this.abortController = new AbortController());
+      const isCurrent = () =>
+        !this.disposed &&
+        !controller.signal.aborted &&
+        this.abortController === controller &&
+        inputValue === this._state.inputValue;
+      const callback = (options: Readonly<OptionsOrGroups>): void => {
+        if (!isCurrent()) return;
+        this.setAsyncCache(inputValue, [...options]);
+        this.setState({ options: [...options], isLoading: false });
+        this.focusOption();
+      };
+      const promise = this.props.loadOptions(
+        inputValue,
+        this.props,
+        controller,
+        callback
+      );
+      if (promise) {
+        promise
+          .then(callback)
+          .catch((error) => {
+            if (
+              !isCurrent() ||
+              error.name === 'AbortError' ||
+              error.name === 'CanceledError'
+            ) return;
+            throw error;
+          })
+          .finally(() => {
+            if (isCurrent()) this.setState({ isLoading: false });
+          });
+      }
+    }, this.props.asyncOptions.delay);
   }
 
   getAsyncCache(key: string): OptionsOrGroups | null {
-    return this.asyncCache[key] || null;
+    return this.props.cacheOptions ? this.asyncCache[key] || null : null;
   }
 
   setAsyncCache(key: string, options: OptionsOrGroups): void {
-    this.asyncCache[key] = options;
+    if (this.props.cacheOptions) this.asyncCache[key] = options;
   }
 
   onControlMouseDown = (event: MouseEvent): void => {
+    if (this._state.isDisabled) return;
     // Event captured by indicators
     if (event.defaultPrevented) {
       return;
@@ -458,6 +511,7 @@ class Select extends EventEmitter {
   };
 
   onClearIndicatorMouseDown = (event: MouseEvent) => {
+    if (this._state.isDisabled) return;
     // ignore mouse events that weren't triggered by the primary button
     if (event && event.type === 'mousedown' && event.button !== 0) {
       return;
@@ -474,6 +528,7 @@ class Select extends EventEmitter {
   };
 
   onValueMouseDown = (event: MouseEvent, option: Option) => {
+    if (this._state.isDisabled) return;
     // Ignore mouse events that weren't triggered by the primary button
     if (event && event.type === 'mousedown' && event.button !== 0) {
       return;
@@ -498,17 +553,21 @@ class Select extends EventEmitter {
   };
 
   onScroll = (event: Event) => {
-    if (typeof this.props.closeMenuOnScroll === 'boolean') {
-      if (
-        event.target instanceof HTMLElement &&
-        isDocumentElement(event.target)
-      ) {
-        this.props.onMenuClose();
-      }
-    } else if (typeof this.props.closeMenuOnScroll === 'function') {
-      if (this.props.closeMenuOnScroll(event)) {
-        this.props.onMenuClose();
-      }
+    if (!this._state.isOpen || this._state.isDisabled) return;
+    const { closeMenuOnScroll } = this.props;
+    const doc = this.controlRef?.ownerDocument ||
+      (typeof document !== 'undefined' ? document : null);
+    const pageScroll = doc && (
+      event.target === doc ||
+      event.target === doc.documentElement ||
+      event.target === doc.body ||
+      event.target === doc.defaultView
+    );
+    if (
+      (closeMenuOnScroll === true && pageScroll) ||
+      (typeof closeMenuOnScroll === 'function' && closeMenuOnScroll(event))
+    ) {
+      this.onMenuClose();
     }
   };
 
@@ -528,7 +587,7 @@ class Select extends EventEmitter {
    */
 
   startListeningComposition() {
-    if (document && document.addEventListener) {
+    if (typeof document !== 'undefined' && document.addEventListener) {
       document.addEventListener(
         'compositionstart',
         this.onCompositionStart,
@@ -539,7 +598,7 @@ class Select extends EventEmitter {
   }
 
   stopListeningComposition() {
-    if (document && document.removeEventListener) {
+    if (typeof document !== 'undefined' && document.removeEventListener) {
       document.removeEventListener('compositionstart', this.onCompositionStart);
       document.removeEventListener('compositionend', this.onCompositionEnd);
     }
@@ -558,7 +617,7 @@ class Select extends EventEmitter {
    */
 
   startListeningToTouch() {
-    if (document && document.addEventListener) {
+    if (typeof document !== 'undefined' && document.addEventListener) {
       document.addEventListener('touchstart', this.onTouchStart, false);
       document.addEventListener('touchmove', this.onTouchMove, false);
       document.addEventListener('touchend', this.onTouchEnd, false);
@@ -566,7 +625,7 @@ class Select extends EventEmitter {
   }
 
   stopListeningToTouch() {
-    if (document && document.removeEventListener) {
+    if (typeof document !== 'undefined' && document.removeEventListener) {
       document.removeEventListener('touchstart', this.onTouchStart);
       document.removeEventListener('touchmove', this.onTouchMove);
       document.removeEventListener('touchend', this.onTouchEnd);
@@ -634,7 +693,7 @@ class Select extends EventEmitter {
    */
 
   onMenuOpen(): void {
-    if (this._state.isOpen) return;
+    if (this._state.isOpen || this._state.isDisabled) return;
 
     if (this.props.onMenuOpen) {
       this.props.onMenuOpen();
@@ -664,7 +723,8 @@ class Select extends EventEmitter {
     }
 
     this.setState({
-      isOpen: this.props.open !== undefined ? this.props.open : false,
+      isOpen: !this.props.disabeld &&
+        (this.props.open !== undefined ? this.props.open : false),
       options: this.props.options,
     });
 
@@ -679,8 +739,12 @@ class Select extends EventEmitter {
       newValue = this.props.onInputChange(value, actionMeta);
     }
 
+    const nextInputValue = newValue !== undefined ? newValue : value;
+    const inputChanged = nextInputValue !== this._state.inputValue;
+    if (inputChanged) this.cancelAsync();
     this.setState({
-      inputValue: newValue !== undefined ? newValue : value,
+      ...(this.props.async && inputChanged ? { isLoading: false } : {}),
+      inputValue: nextInputValue,
       inputIsHidden:
         inputIsHiddenAfterUpdate !== null ? inputIsHiddenAfterUpdate : false,
       inputIsHiddenAfterUpdate: undefined,
@@ -696,8 +760,12 @@ class Select extends EventEmitter {
   }
 
   handleInputChange = (event: InputEvent) => {
+    if (this._state.isDisabled || !this.props.searchable) {
+      (event.currentTarget as HTMLInputElement).value = this._state.inputValue;
+      return;
+    }
     const { async, minInputLength, inputValue: prevInputValue } = this.props;
-    const inputValue = (event.currentTarget as HTMLInputElement).value;
+    let inputValue = (event.currentTarget as HTMLInputElement).value;
     this.setState({ inputIsHiddenAfterUpdate: false });
 
     if (this._state.focusedOption && this._state.focusedOption.__isNew__) {
@@ -707,16 +775,18 @@ class Select extends EventEmitter {
     }
 
     this.onInputChange(inputValue, { action: 'input-change', prevInputValue });
+    inputValue = this._state.inputValue;
 
     if (inputValue.length >= minInputLength) {
-      if (async && this.asyncInputChange) {
+      if (async) {
+        this.setAsyncEnvironment();
         const cachedOptions = this.getAsyncCache(inputValue);
         this.setState({
           options: cachedOptions || [],
         });
         if (!cachedOptions) {
           this.setState({ isLoading: true });
-          this.asyncInputChange(inputValue);
+          this.asyncInputChange?.(inputValue);
         } else {
           this.setState({ isLoading: false });
           this.focusOption();
@@ -730,6 +800,7 @@ class Select extends EventEmitter {
   };
 
   onInputFocus = (event: FocusEvent): void => {
+    if (this._state.isDisabled) return;
     if (this.valueDrag.preservesInputFocus()) return;
     const { inputValue: prevInputValue } = this._state;
     this.onInputChange('', { action: 'input-focus', prevInputValue });
@@ -755,7 +826,11 @@ class Select extends EventEmitter {
   onInputBlur = (event: FocusEvent): void => {
     if (this.valueDrag.preservesInputFocus()) return;
     const { inputValue: prevInputValue } = this._state;
-    if (this.menuListRef && this.menuListRef.contains(document.activeElement)) {
+    if (
+      !this.props.disabeld &&
+      this.menuListRef &&
+      this.menuListRef.contains(document.activeElement)
+    ) {
       this.inputRef!.focus();
       return;
     }
@@ -773,6 +848,7 @@ class Select extends EventEmitter {
   };
 
   onOptionHover = (focusedOption: Option): void => {
+    if (this._state.isDisabled) return;
     if (this.blockOptionHover || this._state.focusedOption === focusedOption) {
       return;
     }
@@ -1024,6 +1100,7 @@ class Select extends EventEmitter {
   };
 
   selectOption = (newValue: Option) => {
+    if (this._state.isDisabled) return;
     const { getNewOptionData, blurInputOnSelect, multiple, name } = this.props;
     const { value, inputValue } = this._state;
     const deselected = multiple && this.isOptionSelected(newValue, value);
@@ -1153,13 +1230,18 @@ class Select extends EventEmitter {
   };
 
   setInputValue(value: string): Select {
-    this.setState({ inputValue: value });
+    const inputChanged = value !== this._state.inputValue;
+    if (inputChanged) this.cancelAsync();
+    this.setState({
+      inputValue: value,
+      ...(this.props.async && inputChanged ? { isLoading: false } : {}),
+    });
 
     return this;
   }
 
   focusInput(): void {
-    if (!this.inputRef) return;
+    if (!this.inputRef || this._state.isDisabled || this.disposed) return;
     this.inputRef.focus();
   }
 
@@ -1173,6 +1255,7 @@ class Select extends EventEmitter {
   blur = this.blurInput;
 
   open(focusOption: 'first' | 'last' = 'first'): Select {
+    if (this._state.isDisabled || this.disposed) return this;
     const { value, isFocused } = this._state;
     const focusableOptions = this.buildFocusableOptions();
     let openAtIndex = focusOption === 'first' ? 0 : focusableOptions.length - 1;
@@ -1259,6 +1342,7 @@ class Select extends EventEmitter {
     shiftKey: boolean = false,
     ctrlKey: boolean = false
   ): void {
+    if (this._state.isDisabled) return;
     const { focusedValue, value } = this._state;
     const focusedIndex = value.indexOf(option);
     const firstFocusedIndex = Math.min(
@@ -1304,6 +1388,7 @@ class Select extends EventEmitter {
     direction: 'prev' | 'next' | 'all',
     multiple: boolean = false
   ): void {
+    if (this._state.isDisabled) return;
     const { focusedValue, value } = this._state;
     const last = value.length - 1;
     let sortedFocusedValue = Array(value.length);
@@ -1402,6 +1487,7 @@ class Select extends EventEmitter {
   }
 
   pasteValue(e: ClipboardEvent) {
+    if (this._state.isDisabled) return;
     const { options, value } = this._state;
     const {
       creatable,

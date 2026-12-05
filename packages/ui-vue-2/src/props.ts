@@ -416,6 +416,11 @@ export const asyncProps = {
     default: false
   },
 
+  asyncOptions: {
+    type: Object,
+    default: () => defaults.asyncOptions,
+  },
+
   cacheOptions: {
     type: Boolean,
     default: true
@@ -431,6 +436,7 @@ export const asyncProps = {
 
   loadOptions: {
     type: Function,
+    default: defaults.loadOptions,
   },
 };
 

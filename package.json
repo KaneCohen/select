@@ -30,6 +30,7 @@
     "@preconstruct/cli": "^2.8.13",
     "@types/node": "^25.9.3",
     "autoprefixer": "^10.5.0",
+    "jsdom": "^31.0.1",
     "tailwindcss": "^3.4.19",
     "typescript": "^6.0.3"
   },
@@ -43,7 +44,7 @@
   },
   "browser": {},
   "scripts": {
-    "test": "npm run build && node --test packages/core/test/*.test.cjs",
+    "test": "npm run build && node --test packages/core/test/*.test.cjs packages/ui-vue-2/test/*.test.cjs packages/ui-vue-3/test/*.test.cjs",
     "dev": "preconstruct dev && npm run theme",
     "watch": "sh -c 'npm run theme && npm run theme:watch & preconstruct watch'",
     "build": "preconstruct build",
@@ -53,5 +54,8 @@
     "version-packages": "changeset version",
     "release": "npm run build && npm run theme && changeset publish",
     "build:demo": "npm run build && npm run theme && npm --prefix ../demo/ui-vue-2 run build && npm --prefix ../demo/ui-vue-3 run build"
+  },
+  "dependencies": {
+    "vue": "3.5.47"
   }
 }

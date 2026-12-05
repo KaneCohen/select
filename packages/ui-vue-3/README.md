@@ -57,6 +57,37 @@ createApp({
 }).mount('#app');
 ```
 
+## Input behavior and forms
+
+Text entry is enabled by default (`searchable: true`), including typed async
+search and option creation. Set `:searchable="false"` for a read-only input that
+keeps keyboard navigation and selection available.
+`setValueOnPaste` independently controls token pasting in multiple mode.
+
+`inputId` connects an external `<label for="…">` to the input, and `tabIndex`
+sets its tab order. The existing `disabeld` prop disables the input, indicators,
+token removal, and sorting; changing it also closes the menu and blurs the input.
+
+Set `name` to include selected values in native form submission. Values are
+serialized through `getOptionValue`, then converted to strings. Single mode
+submits one field; multiple mode submits repeated fields with the exact same
+name, in selection order. No `[]` suffix is added automatically. Empty selection
+submits an empty string. Disabled controls and controls without a name submit
+no fields. Search text is never submitted as the selected value.
+
+## URL-based async loading
+
+Use `async` and `:async-options="{ url: 'https://example.com/options' }"`
+to use the built-in loader. It sends search text as `q` by default, preserves the
+URL's existing query parameters, and adds `asyncOptions.params`. Configured keys
+override matching URL parameters; `params` can override the search parameter.
+Custom `loadOptions` functions can return a Promise or invoke the supplied callback.
+
+Query changes and component teardown cancel scheduled requests and abort active
+ones. Results from cancelled requests are ignored even if a custom loader does
+not honor its abort signal. Scroll listeners follow `closeMenuOnScroll` changes
+and are removed on teardown.
+
 ## Option format
 
 `options` accepts either plain options or grouped options.
@@ -99,7 +130,8 @@ const options = [
 | `sortable` | `boolean` | `false` | Enables native drag-and-drop sorting in multiple mode. |
 | `showDragHandle` | `boolean` | `true` | Shows a dedicated drag grip; when false, drag the token itself. |
 | `dragHandle` | `(props: ValueProps) => VNode \| VNode[] \| null` | `null` | Custom grip content, overridden by the `value-drag-handle` slot. |
-| `searchable` | `boolean` | `false` | Enables text search/filter input behavior. |
+| `searchable` | `boolean` | `true` | Enables text search/filter input behavior. |
+| `disabeld` | `boolean` | `false` | Disables user interaction (existing prop spelling). |
 | `clearable` | `boolean` | `true` | Allows clearing selected value(s). |
 | `placeholder` | `string` | `'Select...'` | Placeholder text in control. |
 | `creatable` | `boolean` | `false` | Allows creating new options from input. |
@@ -110,7 +142,8 @@ const options = [
 | `getNewOptionData` | `(input, optionLabel) => Option` | built-in | Maps input to created option object. |
 | `onCreateOption` | `(input) => void` | `undefined` | Custom create handler; bypasses default `onChange`. |
 | `async` | `boolean` | `false` | Enables async loading mode. |
-| `loadOptions` | `(inputValue, props, abortController, callback?) => Promise\|void` | `undefined` | Async options loader. |
+| `asyncOptions` | `object` | core async defaults | URL, query parameters, delay, and request options for async loading. |
+| `loadOptions` | `(inputValue, props, abortController, callback?) => Promise\|void` | built-in fetch loader | Async options loader; configure `asyncOptions.url` or provide your own. |
 | `defaultOptions` | `boolean \| Array<Option \| Group>` | `undefined` | Initial options for empty input in async mode. |
 | `cacheOptions` | `boolean` | `true` | Caches async results by input value. |
 | `isLoading` | `boolean` | `undefined` | Manual loading state override. |

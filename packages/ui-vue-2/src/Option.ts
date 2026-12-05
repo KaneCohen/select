@@ -51,9 +51,15 @@ export default Vue.extend({
     }
   },
 
+  mounted() {
+    if (this.$props.focused) {
+      this.$props.setFocusedOptionRef(this.$el);
+    }
+  },
+
   updated() {
     if (this.$props.focused) {
-      this.$props.select.setFocusedOptionRef(this.$el);
+      this.$props.setFocusedOptionRef(this.$el);
     }
   },
 
@@ -84,9 +90,9 @@ export default Vue.extend({
 
     const events: { [name: string]: () => void } = {};
     if (!option.disabled) {
-      events.onClick = selectOption;
-      events.onMousemove = onOptionHover;
-      events.onMouseover = onOptionHover;
+      events.click = selectOption;
+      events.mousemove = onOptionHover;
+      events.mouseover = onOptionHover;
     }
 
     let child = this.slots['option-label']

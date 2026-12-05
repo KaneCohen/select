@@ -37,13 +37,16 @@ export default Vue.extend({
         class: [...classes].filter((v: string) => v.length),
         style: {
           minWidth: '2px',
-          opacity: select.state.inputIsHidden ? 0 : null,
+          opacity: select.state.inputIsHidden ? 0 : undefined,
         },
         attrs: {
           type: select.props.inputType,
+          id: select.props.inputId || undefined,
+          disabled: select.state.isDisabled,
+          readonly: !select.props.searchable,
           value: select.state.inputValue,
           spellcheck: false,
-          tabindex: 0
+          tabindex: select.props.tabIndex
         },
         on: {
           keydown(e: KeyboardEvent) {

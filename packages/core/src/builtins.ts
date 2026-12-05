@@ -53,20 +53,22 @@ export const loadOptions = (
   controller: AbortController
 ): void | Promise<Readonly<OptionsOrGroups>>  => {
   const options = props.asyncOptions;
-  let { url, queryParam, params } = options;
-  let requestOptions = Object.assign({}, options.requestOptions);
+  const { url, queryParam, params } = options;
 
   if (!url) {
     throw new Error('Async `url` option is not set.');
-  };
+  }
 
   const fetchUrl = new URL(url);
 
-  fetchUrl.search = new URLSearchParams({
+  const query = {
     [queryParam]: inputValue,
     ...params
-  }).toString();
+  };
+  Object.entries(query).forEach(([key, value]) => {
+    fetchUrl.searchParams.set(key, String(value));
+  });
 
-  return fetch(url, requestOptions)
+  return fetch(fetchUrl, { ...options.requestOptions, signal: controller.signal })
     .then(response => response.json());
 };

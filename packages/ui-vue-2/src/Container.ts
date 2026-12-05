@@ -20,6 +20,20 @@ export default {
       children.push(h(Menu, {props: {...props, options}}));
     }
 
+    const { name, multiple } = select.props;
+    if (name) {
+      const values = select.getValue();
+      const submitted = multiple ? values : values.slice(0, 1);
+      const fieldValues = submitted.length
+        ? submitted.map((option) => String(select.getOptionValue(option) ?? ''))
+        : [''];
+      fieldValues.forEach((value) => {
+        children.push(h('input', {
+          attrs: { type: 'hidden', name, value, disabled: select.state.isDisabled },
+        }));
+      });
+    }
+
     return h(
       'div',
       {

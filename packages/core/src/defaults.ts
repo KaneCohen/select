@@ -6,6 +6,7 @@ import {
   isOptionDisabled,
   isValidNewOption,
   getNewOptionData,
+  loadOptions,
 } from './builtins';
 import { SelectConfigs, CreatableConfigs, State, AsyncConfigs } from './types';
 import { createFilter, isMobileDevice, isTouchCapable } from './utils';
@@ -92,7 +93,7 @@ export const selectConfigs: SelectConfigs = {
   screenReaderStatus: ({ count }: { count: number }): string => {
     return `${count} result${count !== 1 ? 's' : ''} available`;
   },
-  searchable: false,
+  searchable: true,
   setValueOnBlur: false,
   setValueOnPaste: true,
   sortable: false,
@@ -132,7 +133,7 @@ export const asyncConfigs: AsyncConfigs = {
   },
   cacheOptions: true,
   defaultOptions: undefined,
-  loadOptions: undefined,
+  loadOptions,
   isLoading: undefined,
 };
 

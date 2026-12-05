@@ -62,7 +62,7 @@ export default function Value(props: ValueProps): VNode {
         },
 
         onClick(e: MouseEvent) {
-          if (select.valueDrag.consumeClick(e)) return;
+          if (select.state.isDisabled || select.valueDrag.consumeClick(e)) return;
           select.focusValue(option, e.shiftKey, e.ctrlKey || e.shiftKey);
         }
       },
@@ -95,6 +95,7 @@ export default function Value(props: ValueProps): VNode {
           'button',
           {
             type: 'button',
+            disabled: select.state.isDisabled,
             draggable: false,
             class: [
               select.getThemeClass('multipleValueRemove', { value: option }),
@@ -102,7 +103,7 @@ export default function Value(props: ValueProps): VNode {
             ],
             onClick(e: MouseEvent) {
               e.stopPropagation();
-              if (!select.valueDrag.consumeClick(e)) select.removeValue(option);
+              if (!select.state.isDisabled && !select.valueDrag.consumeClick(e)) select.removeValue(option);
             }
           },
           [remove]

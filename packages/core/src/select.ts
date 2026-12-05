@@ -355,9 +355,10 @@ class Select extends EventEmitter {
       this.cancelAsync();
       if (this.props.async) stateProps.isLoading = false;
     }
+    // Inline loaders can change identity on each render. Queued loads read the
+    // current loader when they execute; active requests keep their original one.
     if (
       previousProps.async !== this.props.async ||
-      previousProps.loadOptions !== this.props.loadOptions ||
       previousProps.asyncOptions.delay !== this.props.asyncOptions.delay
     ) {
       this.setAsyncEnvironment();

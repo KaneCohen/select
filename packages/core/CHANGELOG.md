@@ -1,5 +1,14 @@
 # @cohensive/select-core
 
+## 0.16.2
+
+### Patch Changes
+
+- Preserve queued and active async searches when a parent render replaces the
+  loadOptions function. Queued searches use the latest loader, and subsequent
+  queries continue to cancel obsolete requests. This fixes controlled input with
+  inline loaders in both Vue wrappers.
+
 ## 0.16.1
 
 ### Patch Changes

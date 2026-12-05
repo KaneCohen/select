@@ -33,7 +33,7 @@ module.exports = function testVue(version) {
   ];
   const nextTick = async () => { await Vue.nextTick(); await Vue.nextTick(); };
   const wait = () => new Promise(setImmediate);
-  function mount(t, props = {}) {
+  function mount(t, props = {}, resolveProps = (props) => props) {
     const form = document.createElement('form');
     document.body.appendChild(form);
     const changes = [];
@@ -44,12 +44,12 @@ module.exports = function testVue(version) {
       const target = document.createElement('div');
       form.appendChild(target);
       root = new Vue({
-        render(h) { return h(Select, { props: state.props, on: { 'update:value': (value) => changes.push(value) } }); },
+        render(h) { return h(Select, { props: resolveProps(state.props), on: { 'update:value': (value) => changes.push(value) } }); },
       }).$mount(target);
       destroy = () => { root.$destroy(); root.$el.remove(); };
     } else {
       root = Vue.createApp({
-        setup() { return () => Vue.h(Select, { ...state.props, 'onUpdate:modelValue': (value) => changes.push(value) }); },
+        setup() { return () => Vue.h(Select, { ...resolveProps(state.props), 'onUpdate:modelValue': (value) => changes.push(value) }); },
       });
       root.mount(form);
       destroy = () => root.unmount();
@@ -251,6 +251,56 @@ module.exports = function testVue(version) {
     const before = closes;
     document.dispatchEvent(new dom.window.Event('scroll'));
     assert.equal(closes, before);
+  });
+
+  test(`Vue ${version}: inline loaders survive controlled-input and active-request rerenders`, async (t) => {
+    const state = version === 2
+      ? Vue.observable({ query: '', revision: 0 })
+      : Vue.reactive({ query: '', revision: 0 });
+    const requests = [];
+    const load = (query, props, controller) => new Promise((resolve) => {
+      requests.push({ query, controller, resolve });
+    });
+    const f = mount(t, {}, () => ({
+      async: true,
+      inputValue: state.query,
+      placeholder: `Choose ${state.revision}`,
+      asyncOptions: { delay: 10 },
+      onInputChange: (value) => { state.query = value; },
+      loadOptions: (...args) => load(...args),
+    }));
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    const initialLoader = f.select.props.loadOptions;
+    type(f.input(), 'apple');
+    await nextTick();
+    assert.notEqual(f.select.props.loadOptions, initialLoader);
+    t.mock.timers.tick(10);
+    assert.equal(requests.length, 1);
+    assert.equal(requests[0].query, 'apple');
+    const wasLoading = f.select.state.isLoading;
+
+    const activeLoader = f.select.props.loadOptions;
+    state.revision++;
+    await nextTick();
+    assert.notEqual(f.select.props.loadOptions, activeLoader);
+    assert.equal(requests[0].controller.signal.aborted, false);
+    assert.equal(f.select.state.isLoading, wasLoading);
+    requests[0].resolve([options[0]]);
+    await wait();
+    await nextTick();
+    assert.equal(f.form.querySelector('.vue-select__option').textContent, 'Apple');
+    assert.equal(f.select.state.isLoading, false);
+
+    type(f.input(), 'banana');
+    await nextTick();
+    assert.equal(requests[0].controller.signal.aborted, true);
+    t.mock.timers.tick(10);
+    assert.equal(requests.length, 2);
+    assert.equal(requests[1].query, 'banana');
+    requests[1].resolve([options[1]]);
+    await wait();
+    await nextTick();
+    assert.equal(f.form.querySelector('.vue-select__option').textContent, 'Banana');
   });
 
   test(`Vue ${version}: built-in URL loading works without a custom loader and aborts on unmount`, async (t) => {

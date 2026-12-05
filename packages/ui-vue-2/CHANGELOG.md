@@ -1,5 +1,11 @@
 # @cohensive/select-vue-2
 
+## 0.16.2
+
+### Patch Changes
+
+- Update core dependency version.
+
 ## 0.16.1
 
 ### Patch Changes

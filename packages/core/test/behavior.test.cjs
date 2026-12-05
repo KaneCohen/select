@@ -325,3 +325,52 @@ test('partial async configuration updates preserve defaults and cancel obsolete 
   assert.equal(select.state.isLoading, false);
   select.dispose();
 });
+
+
+test('loader replacement preserves a queued search and uses the latest function', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const calls = [];
+  const select = new Select({
+    async: true, asyncOptions: { delay: 10 },
+    loadOptions: async () => { calls.push('initial'); return []; },
+  });
+  t.after(() => select.dispose());
+  type(select, 'apple');
+  t.mock.timers.tick(5);
+  select.setProps({ loadOptions: async () => { calls.push('replacement'); return options; } });
+  assert.equal(select.state.isLoading, true);
+  t.mock.timers.tick(5);
+  await flush();
+  assert.deepEqual(calls, ['replacement']);
+  assert.deepEqual(select.state.options, options);
+  assert.equal(select.state.isLoading, false);
+});
+
+test('loader replacement preserves an active request and applies to the next query', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  let resolve;
+  let controller;
+  const nextQueries = [];
+  const select = new Select({
+    async: true, asyncOptions: { delay: 10 },
+    loadOptions(query, props, currentController) {
+      controller = currentController;
+      return new Promise((done) => { resolve = done; });
+    },
+  });
+  t.after(() => select.dispose());
+  type(select, 'apple');
+  t.mock.timers.tick(10);
+  select.setProps({ loadOptions: async (query) => { nextQueries.push(query); return [options[1]]; } });
+  assert.equal(controller.signal.aborted, false);
+  assert.equal(select.state.isLoading, true);
+  resolve([options[0]]);
+  await flush();
+  assert.deepEqual(select.state.options, [options[0]]);
+  type(select, 'banana');
+  assert.equal(controller.signal.aborted, true);
+  t.mock.timers.tick(10);
+  await flush();
+  assert.deepEqual(nextQueries, ['banana']);
+  assert.deepEqual(select.state.options, [options[1]]);
+});
